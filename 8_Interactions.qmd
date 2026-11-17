@@ -1,0 +1,1186 @@
+---
+title: 'Interactions'
+
+---
+
+## Dataset
+
+Journal paper:https://www.nature.com/articles/s41597-025-04823-1
+Dataset:https://archive.materialscloud.org/record/2025.30
+
+## Homework Problems
+
+### Task 1
+**Pick a dataset with a continuous outcome, a continuous predictor, and a multi-level categorical grouping variable (NHANES with a different outcome/predictor pair than used in this chapter is fine, as is an outside dataset). Fit the full/partial/no-sharing ladder from this chapter (fully shared, shared-shape offset, full interaction, fully separate) and report which point on the spectrum the data support using cross-validated MSE.**
+
+The selected dataset came from the following journal paper:
+Lee, I., Merickel, J. W., Sreenivasulu, Y. K., Xu, F., Tang, Y., Rittenhouse, J. E., Vakanski, A., & Song, R. (2025). Comprehensive toughness dataset of nuclear reactor structural materials using Charpy V-Notch impact testing. Scientific Data, 12, Article 543. https://doi.org/10.1038/s41597-025-04823-1
+
+The dataset contains information on Charpy V-notch test data for different types of reactor pressure vessel steels. It includes n=4961 observations and predictors such as steel type, chemical composition, manufacturing treatments, specimen dimensions, test conditions, and test results. 
+
+First, the dataset was loaded into python.
+
+```{python}
+import pandas as pd
+
+df = pd.read_csv(r'C:\Users\provi\Provines GitHub\Provines-DS-6400\Datasets\Charpy_Impact_Test_Dataset.csv', encoding='cp1252', header=1)
+
+# stripping white space from columns
+df.columns = df.columns.str.strip()
+df.columns.tolist()
+```
+
+```{python}
+df.shape
+```
+This confirms that the dataset has n=4961 observations and p=56 predictors.
+
+A subset of the dataset was then taken to include only the following data:   
+- Material - steel type to be used as a categorical predictor   
+- Test Temperature - temperature at which CVN test was conducted to be used as a continuous predictor (primary predictor)  
+- Ni, wt.% - nickel content of the steel to be used as a continuous predictor (secondary predictor)   
+- Impact energy (J) - CVN test result to be used as the target   
+
+The Materials with the top 5 counts were selected for inclusion into this dataset to prevent subsets with only a small number of samples.
+```{python}
+# identify five materials with the most observations
+top_materials = df['Material'].value_counts().head(5)
+
+# retain only the five materials with the most observations
+df2 = df[df['Material'].isin(top_materials.index)].copy()
+print(df2.shape)
+print(df2['Material'].value_counts())
+```
+
+```{python}
+# selected predictors and target
+variables = ['Material', 'Test Temperature (C)', 'Ni, wt.%', 'Impact energy (J)']
+
+# new subset of the data
+df2 = df2[variables].copy()
+
+# drop rows with missing data
+df2 = df2.dropna().copy()
+
+# inspect new shape
+df2.shape
+```
+
+Additional cleaning was done on the Material categories to remove whitespace from their titles.
+```{python}
+# strip white space
+df2['Material'] = df2['Material'].str.strip()
+
+# inspect categories in Material
+print(df2['Material'].value_counts())
+print(df2['Material'].nunique())
+```
+
+Next the test temperature vs. impact energy for different types of steels was plotted. This was done to verify that different temperature vs. impact energy relationships likely exist for different steel types.
+```{python}
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.relplot(
+    data=df2,
+    x='Test Temperature (C)',
+    y='Impact energy (J)',
+    col='Material',
+    col_wrap=3,
+    kind='scatter',
+    alpha=0.5,
+    height=3)
+
+plt.show()
+```
+
+#### Fully Shared Model
+
+The fully shared model was first explored to determine how applicable a single model could be used for all observations. The fully shared model follows this equation.
+
+$$
+\hat{y}_i = \beta_0 + \sum_{j=1}^{K}\beta_j B_j(x_i)
+$$
+
+where:   
+$x_i$ = predictor value for observation $i$   
+$B_j(x_i)$ = the $j$-th basis function evaluated at $x_i$   
+$K$ = total number of basis functions   
+
+The restricted cubic lines approach was used for the model. Four knot locations were used, following the approach used in the lecture notes. The four knot locations were chosen to be at the 20%, 40%, 60%, and 80% quartiles.
+```{python}
+# calculate 20%, 40%, 60%, and 80% quartiles
+df2['Test Temperature (C)'].quantile([0.20, 0.40, 0.60, 0.80])
+```
+
+The dmatrix (design matrix) library from patsy was used to construct the basis function for temperature.
+```{python}
+from patsy import dmatrix
+
+# define spline knot locations
+knot_percentiles = [0.20, 0.40, 0.60, 0.80]
+
+knots = df2['Test Temperature (C)'].quantile(knot_percentiles).values
+
+# define boundary knots
+lower_bound = knots[0]
+upper_bound = knots[-1]
+
+# define interior knots
+interior_knots = knots[1:-1]
+
+# create cubic spline basis for temperature
+temperature_basis = dmatrix(
+    "cr(Q('Test Temperature (C)'), knots=interior_knots, "
+    "lower_bound=lower_bound, upper_bound=upper_bound)",
+    df2,
+    return_type='dataframe')
+# cr = cubic restricted spline
+# Q() defines which column to look at
+# returns p x (n+1) array, where extra column is the intercept
+```
+
+The predictor and response variables were then defined from the cubic spline basis.
+```{python}
+# define predictor matrix
+X = temperature_basis.iloc[:, 1:]
+
+# define response variable
+y = df2['Impact energy (J)']
+```
+
+The LinearRegression library from sklearn was then used to fit the model.
+```{python}
+from sklearn.linear_model import LinearRegression
+
+# fit fully shared regression model
+model_shared = LinearRegression()
+model_shared.fit(X, y)
+```
+
+The model in-sample error was then calculated using mean squared error (MSE).
+```{python}
+from sklearn.metrics import mean_squared_error
+
+# calculate training MSE
+y_pred = model_shared.predict(X)
+mse_fully_shared = mean_squared_error(y, y_pred)
+
+print(f'Fully Shared Training MSE: {mse_fully_shared:.2f}')
+```
+
+Then a plot was developed to see the model. First a range of temperatures for plotting was generated, and then those temperatures were transformed into the cubic spline basis used in the training data. 
+```{python}
+import numpy as np
+# generate temperature values for predictions
+temperature_grid = np.linspace(df2['Test Temperature (C)'].min(), df2['Test Temperature (C)'].max(), 500)
+
+from patsy import build_design_matrices
+
+# create spline basis for prediction temperatures
+X_grid = build_design_matrices([temperature_basis.design_info], {'Test Temperature (C)': temperature_grid})[0]
+
+# remove intercept column
+X_grid = X_grid[:, 1:]
+
+# predict impact energy
+y_grid = model_shared.predict(X_grid)
+
+# plotting
+import matplotlib.pyplot as plt
+
+# plot observations and shared spline model
+plt.figure(figsize=(6, 4))
+
+plt.scatter(df2['Test Temperature (C)'], y, alpha=0.05, s=12, label='Observed')
+
+plt.plot(temperature_grid, y_grid, linewidth=2.5, label='Fully shared spline')
+
+plt.xlabel('Test Temperature (°C)')
+plt.ylabel('Impact Energy (J)')
+plt.title('Fully Shared Restricted Cubic Spline Model')
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+```
+
+The model loosely resembles the sigmoid shape that is generally used to fit CVN data. Typically the tails of a CVN regression are horizontal and represent the lower and upper shelf CVN values.
+
+#### Shared Shape, Shifted Model
+
+The shared shape, shifted model uses the same model for different groups of data, but the model is shifted to account for differences in groups. This model follows this equation.
+$$
+\hat{y}_i =
+\beta_0 + \alpha_{g(i)}
++ \sum_{j=1}^{K}\beta_j B_j(x_i)
+$$
+
+where:   
+$x_i$ = predictor value for observation $i$   
+$B_j(x_i)$ = the $j$-th basis function evaluated at $x_i$   
+$K$ = total number of basis functions   
+$\alpha_{g(i)}$ = group-specific intercept adjustment for observation $i$   
+
+Building off the shared model approach, first, the Material was added as a categorical predictor using the OneHotEncoder library from skearn. Then it was combined with the spline basis.
+```{python}
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.compose import ColumnTransformer
+
+# encode material as categorical predictors
+encoder = OneHotEncoder(drop='first', sparse_output=False)
+
+material_encoded = encoder.fit_transform(df2[['Material']])
+
+# combine spline basis and material indicators
+X_offset = np.column_stack([X, material_encoded])
+```
+
+Then the model was fit and the in-sample MSE was calculated. The MSE for the shared shape, shifted model was better than the fully shared model.
+```{python}
+# fit shared-shape offset model
+model_offset = LinearRegression()
+model_offset.fit(X_offset, y)
+
+# calculate training MSE
+y_pred_offset = model_offset.predict(X_offset)
+mse_shared_offset = mean_squared_error(y, y_pred_offset)
+
+print(f'Shared Shape Offset Training MSE: {mse_shared_offset:.2f}')
+```
+
+Then the models were plotted for visualization.
+```{python}
+for material in df2['Material'].unique():
+
+    # select observations for this material
+    material_data = df2[df2['Material'] == material]
+
+    # encode material indicator
+    material_grid = encoder.transform(pd.DataFrame({'Material': [material] * len(temperature_grid)}))
+
+    # combine spline basis and material indicators
+    X_offset_grid = np.column_stack([X_grid, material_grid])
+
+    # predict impact energy
+    y_grid = model_offset.predict(X_offset_grid)
+
+    # plot observed data
+    plt.scatter(material_data['Test Temperature (C)'], material_data['Impact energy (J)'], alpha=0.2, s=10)
+
+    # plot fitted curve
+    plt.plot(temperature_grid, y_grid, label=material)
+
+plt.xlabel('Test Temperature (°C)')
+plt.ylabel('Impact Energy (J)')
+plt.title('Shared-Shape Offset Model by Material')
+plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+The plot shows clear distinctions between the models for different steel materials, which is expected. Some models produce negative impact energy values, which is not realistic. This is a limitation of the approach taken, since this was not a constraint imposed on the model. This could be resolved by modeling the log of the impact energy, and then transforming predictions back to impact energy. That would result in a positive number. 
+
+#### Full Interaction Model
+
+The full interaction model allows for the shape of the curve to be different for each specific group. The model follows this equation.
+$$
+\hat{y}_i =
+\beta_0 + \alpha_{g(i)}
++ \sum_{j=1}^{K}
+\left(\beta_j+\gamma_{g(i),j}\right)B_j(x_i)
+$$
+
+where:   
+$\hat{y}_i$ = predicted response for observation $i$   
+$\beta_0$ = global intercept   
+$\alpha_{g(i)}$ = group-specific intercept adjustment for observation $i$   
+$\beta_j$ = global coefficient for basis function $j$   
+$\gamma_{g(i),j}$ = group-specific adjustment to basis coefficient $j$   
+$B_j(x_i)$ = the $j$-th basis function evaluated at $x_i$   
+$x_i$ = predictor value for observation $i$   
+$K$ = total number of basis functions   
+$g(i)$ = group membership of observation $i$$   
+
+First, the design matrix was constructed. The new design matrix contains 69 columns, including the 4 shared spline basis, 13 material indicators, and 52 spline x material interactions.
+```{python}
+# create interactions between spline basis and material indicators
+X_interactions = np.einsum('ij,ik->ijk', X, material_encoded).reshape(len(df2), -1)
+
+# combine spline basis, material indicators, and interactions
+X_full = np.column_stack([X, material_encoded, X_interactions])
+
+print('Full interaction matrix shape:', X_full.shape)
+```
+
+Then the full interaction model was fit and the in-sample MSE was calculated. The full interaction model produced the best MSE thus far.
+```{python}
+# fit full interaction model
+model_full = LinearRegression()
+model_full.fit(X_full, y)
+
+# calculate training MSE
+y_pred_full = model_full.predict(X_full)
+mse_full = mean_squared_error(y, y_pred_full)
+
+print(f'Full Interaction Training MSE: {mse_full:.2f}')
+```
+
+Finally the full interaction model was plotted for visualization.
+```{python}
+# plot results by material
+plt.figure(figsize=(6, 5))
+
+for material in df2['Material'].unique():
+
+    # select observations for this material
+    material_data = df2[df2['Material'] == material]
+
+    # encode material indicator
+    material_grid = encoder.transform(pd.DataFrame({'Material': [material] * len(temperature_grid)}))
+
+    # create material-specific spline interactions
+    interactions_grid = np.einsum('ij,ik->ijk', X_grid, material_grid).reshape(len(temperature_grid), -1)
+
+    # combine predictors
+    X_full_grid = np.column_stack([X_grid, material_grid, interactions_grid])
+
+    # predict impact energy
+    y_grid = model_full.predict(X_full_grid)
+
+    # plot observed data and fitted curve
+    plt.scatter(material_data['Test Temperature (C)'], material_data['Impact energy (J)'], alpha=0.2, s=10)
+    plt.plot(temperature_grid, y_grid, label=material)
+
+plt.xlabel('Test Temperature (°C)')
+plt.ylabel('Impact Energy (J)')
+plt.title('Full Interaction Model by Material')
+plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+The model for the A533B steel is the most realistic, likely because it was the largest dataset. Three of the models produce negative impact energy values, which is not realistic. The slope of the transition portion of the curve for the SS316L steel model is negative, which is opposite of what it should be. These shortcomings are likely due to the lack of test data for the steel types other than the A533B material.
+
+#### No Sharing, Separate Models
+
+The no sharing, separate models approach yields the same results as the full interaction model since the model was fit to every Material group, having different coefficients and intercepts.
+
+#### Comparing CV Errors
+
+10-fold cross validation (CV) was used to compare the errors across the model sharing apporoaches. 
+```{python}
+from sklearn.model_selection import KFold
+
+# define cross-validation
+kf = KFold(n_splits=10, shuffle=True, random_state=42)
+```
+
+First the CV MSE was computed for the fully shared model.
+```{python}
+from sklearn.metrics import mean_squared_error
+from patsy import dmatrix, build_design_matrices
+
+# store validation MSE for each fold
+cv_mse_shared = []
+
+# perform cross-validation
+for train_idx, test_idx in kf.split(df2):
+
+    # split data
+    train_data = df2.iloc[train_idx]
+    test_data = df2.iloc[test_idx]
+
+    # define spline knots using training data
+    knots = train_data['Test Temperature (C)'].quantile([0.20, 0.40, 0.60, 0.80]).values
+
+    lower_bound = knots[0]
+    upper_bound = knots[-1]
+    interior_knots = knots[1:-1]
+
+    # create training spline basis
+    X_train_basis = dmatrix("cr(Q('Test Temperature (C)'), knots=interior_knots, "
+    "lower_bound=lower_bound, upper_bound=upper_bound)",
+    train_data, return_type='dataframe')
+
+    # remove intercept column for regression
+    X_train = X_train_basis.iloc[:, 1:]
+
+    # create test spline basis using training basis definition
+    X_test = build_design_matrices([X_train_basis.design_info], test_data)[0][:, 1:]
+
+    # define response variables
+    y_train = train_data['Impact energy (J)']
+    y_test = test_data['Impact energy (J)']
+
+    # fit fully shared model
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+
+    # predict validation observations
+    y_pred = model.predict(X_test)
+
+    # calculate validation MSE
+    cv_mse_shared.append(mean_squared_error(y_test, y_pred))
+
+# calculate average cross-validated MSE
+print(f'Fully Shared CV-MSE: {np.mean(cv_mse_shared):.2f}')
+```
+
+Next, it was performed on the shared shape offset model.
+```{python}
+from sklearn.preprocessing import OneHotEncoder
+
+# store validation MSE for each fold
+cv_mse_offset = []
+
+# perform cross-validation
+for train_idx, test_idx in kf.split(df2):
+
+    # split data
+    train_data = df2.iloc[train_idx]
+    test_data = df2.iloc[test_idx]
+
+    # define spline knots using training data
+    knots = train_data['Test Temperature (C)'].quantile([0.20, 0.40, 0.60, 0.80]).values
+
+    lower_bound = knots[0]
+    upper_bound = knots[-1]
+    interior_knots = knots[1:-1]
+
+    # create training spline basis
+    X_train_basis = dmatrix(
+        "cr(Q('Test Temperature (C)'), knots=interior_knots, "
+        "lower_bound=lower_bound, upper_bound=upper_bound)",
+        train_data,
+        return_type='dataframe'
+    )
+
+    X_train_spline = X_train_basis.iloc[:, 1:]
+
+    # create test spline basis using training definition
+    X_test_spline = build_design_matrices([X_train_basis.design_info], test_data)[0][:, 1:]
+
+    # encode material indicators
+    encoder = OneHotEncoder(drop='first', sparse_output=False)
+
+    material_train = encoder.fit_transform(train_data[['Material']])
+    material_test = encoder.transform(test_data[['Material']])
+
+    # combine spline basis and material indicators
+    X_train = np.column_stack([X_train_spline, material_train])
+    X_test = np.column_stack([X_test_spline, material_test])
+
+    # define response variables
+    y_train = train_data['Impact energy (J)']
+    y_test = test_data['Impact energy (J)']
+
+    # fit shared-shape offset model
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+
+    # predict validation observations
+    y_pred = model.predict(X_test)
+
+    # calculate validation MSE
+    cv_mse_offset.append(mean_squared_error(y_test, y_pred))
+
+# calculate average cross-validated MSE
+print(f'Shared-Shape Offset CV-MSE: {np.mean(cv_mse_offset):.2f}')
+```
+
+Finally, CV MSE was calculated for the full interaction model.
+```{python}
+# store validation MSE for each fold
+cv_mse_full = []
+
+# perform cross-validation
+for train_idx, test_idx in kf.split(df2):
+
+    # split data
+    train_data = df2.iloc[train_idx]
+    test_data = df2.iloc[test_idx]
+
+    # define spline knots using training data
+    knots = train_data['Test Temperature (C)'].quantile(
+        [0.20, 0.40, 0.60, 0.80]
+    ).values
+
+    lower_bound = knots[0]
+    upper_bound = knots[-1]
+    interior_knots = knots[1:-1]
+
+    # create training spline basis
+    X_train_basis = dmatrix(
+        "cr(Q('Test Temperature (C)'), knots=interior_knots, "
+        "lower_bound=lower_bound, upper_bound=upper_bound)",
+        train_data,
+        return_type='dataframe'
+    )
+
+    X_train_spline = X_train_basis.iloc[:, 1:]
+
+    # create test spline basis using training definition
+    X_test_spline = build_design_matrices(
+        [X_train_basis.design_info],
+        test_data
+    )[0][:, 1:]
+
+    # encode material indicators
+    encoder = OneHotEncoder(drop='first', sparse_output=False)
+
+    material_train = encoder.fit_transform(train_data[['Material']])
+    material_test = encoder.transform(test_data[['Material']])
+
+    # create spline-material interactions
+    interactions_train = np.einsum(
+        'ij,ik->ijk',
+        X_train_spline,
+        material_train
+    ).reshape(len(train_data), -1)
+
+    interactions_test = np.einsum(
+        'ij,ik->ijk',
+        X_test_spline,
+        material_test
+    ).reshape(len(test_data), -1)
+
+    # combine predictors
+    X_train = np.column_stack([
+        X_train_spline,
+        material_train,
+        interactions_train
+    ])
+
+    X_test = np.column_stack([
+        X_test_spline,
+        material_test,
+        interactions_test
+    ])
+
+    # define response variables
+    y_train = train_data['Impact energy (J)']
+    y_test = test_data['Impact energy (J)']
+
+    # fit full interaction model
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+
+    # predict validation observations
+    y_pred = model.predict(X_test)
+
+    # calculate validation MSE
+    cv_mse_full.append(mean_squared_error(y_test, y_pred))
+
+# calculate average cross-validated MSE
+print(f'Full Interaction CV-MSE: {np.mean(cv_mse_full):.2f}')
+```
+
+A summary table was created to view the results.
+```{python}
+# store cross-validated MSE values
+mse_shared = 7772.76
+mse_offset = 6500.94
+mse_interaction = 5991.03
+mse_separate = mse_interaction
+
+# calculate reduction relative to fully shared model
+reduction_shared = 0
+reduction_offset = (mse_shared - mse_offset) / mse_shared * 100
+reduction_interaction = (mse_shared - mse_interaction) / mse_shared * 100
+reduction_separate = (mse_shared - mse_separate) / mse_shared * 100
+
+# display summary table
+print(f"""
+| Model | CV-MSE | Reduction in CV-MSE |
+|:--|--:|--:|
+| Fully shared | {mse_shared:,.2f} | — |
+| Shared-shape offset | {mse_offset:,.2f} | {reduction_offset:.1f}% |
+| Full interaction | {mse_interaction:,.2f} | {reduction_interaction:.1f}% |
+| Fully separate | {mse_separate:,.2f} | {reduction_separate:.1f}% |
+""")
+```
+
+The full interaction model produced improved CV MSE scores over the fully shared model. It is expected that the model for the A533B steel (most prevalent group) was more accurate in the full interaction, rater than in the fully shared approach. The other groups of data likely did not include enough observations to produce realistic models. Overall, the full interaction model was likely justified for this dataset.
+
+### Task 2
+**Fit a group-specific response surface: two continuous predictors, additive-in-group vs. interactive-in-group (rcs(x1,4)*rcs(x2,4) + group vs. rcs(x1,4)*rcs(x2,4)*group). Compare CV-MSE between the two, and produce at least one plotly surface per group for the interactive model.**
+
+For this task, the additional predictor was chosen to be nickel wt.%. Nickel is an alloying element added into steel to improve impact energy and corrosion resistance. 
+
+The knot locations were defined using the same technique as for Task 1, at the 20%, 40%, 60%, and 80% quartiles. This was done for both temperature and nickel content.
+```{python}
+# define knot percentiles
+knot_percentiles = [0.20, 0.40, 0.60, 0.80]
+
+# define temperature knots
+temperature_knots = df2['Test Temperature (C)'].quantile(knot_percentiles).values
+
+# define nickel knots
+nickel_knots = df2['Ni, wt.%'].quantile(knot_percentiles).values
+
+# define temperature boundary and interior knots
+temperature_lower = temperature_knots[0]
+temperature_upper = temperature_knots[-1]
+temperature_interior = temperature_knots[1:-1]
+
+# define nickel boundary and interior knots
+nickel_lower = nickel_knots[0]
+nickel_upper = nickel_knots[-1]
+nickel_interior = nickel_knots[1:-1]
+```
+
+Next the cubic spline bases for temperature and nickel were created.
+```{python}
+# create natural cubic spline basis for temperature
+temperature_basis = dmatrix(
+    "cr(Q('Test Temperature (C)'), knots=temperature_interior, "
+    "lower_bound=temperature_lower, upper_bound=temperature_upper)",
+    df2,
+    return_type='dataframe')
+
+# create natural cubic spline basis for nickel
+nickel_basis = dmatrix(
+    "cr(Q('Ni, wt.%'), knots=nickel_interior, "
+    "lower_bound=nickel_lower, upper_bound=nickel_upper)",
+    df2,
+    return_type='dataframe')
+
+print('Temperature basis:', temperature_basis.shape)
+print('Nickel basis:', nickel_basis.shape)
+```
+
+Then the temperature and nickel bases were combined to construct the temperature-nickel interaction. Since we're using 4 spline functions for each predictor, the combined bases should have 4 x 4 = 16 interaction terms per observation.
+```{python}
+# remove intercept columns from spline bases
+X_temperature = temperature_basis.iloc[:, 1:].values
+X_nickel = nickel_basis.iloc[:, 1:].values
+
+# create temperature-nickel interactions
+X_interactions = np.einsum(
+    'ij,ik->ijk',
+    X_temperature,
+    X_nickel
+).reshape(len(df2), -1)
+
+print('Interaction matrix:', X_interactions.shape)
+```
+
+The same one-hot encoder was used for the material categorical data.
+```{python}
+# encode material indicators
+encoder = OneHotEncoder(drop='first', sparse_output=False)
+
+material_encoded = encoder.fit_transform(df2[['Material']])
+
+print('Material indicators:', material_encoded.shape)
+```
+
+#### Additive-in-group Approach
+
+The additive-in-group approach was then used to develop the model. The additive-in-group approach is similar to the shared shape approach, but uses two predictors.
+
+The additive-in-group model was then fit to the data and the in-sample MSE was calculated.
+```{python}
+# combine predictors for additive-in-group model
+X_additive = np.column_stack([X_temperature, X_nickel, X_interactions,material_encoded])
+
+# fit additive-in-group regression model
+model_additive = LinearRegression()
+model_additive.fit(X_additive, y)
+
+# calculate training MSE
+y_pred = model_additive.predict(X_additive)
+mse_additive = mean_squared_error(y, y_pred)
+
+print(f'Additive-in-Group Training MSE: {mse_additive:.2f}')
+```
+
+Next, a fitted surface was developed for the SA508 steel for visualization. A prediction grid was created to span the extents of the temperature and nickel predictors.
+```{python}
+# select material for visualization
+material = 'A533B'
+
+# identify predictor ranges for selected material
+material_data = df2[df2['Material'] == material]
+
+# create prediction grid
+temperature_grid = np.linspace(material_data['Test Temperature (C)'].min(), material_data['Test Temperature (C)'].max(), 50)
+
+nickel_grid = np.linspace(material_data['Ni, wt.%'].min(), material_data['Ni, wt.%'].max(), 50)
+
+# create two-dimensional grid
+temperature_mesh, nickel_mesh = np.meshgrid(temperature_grid, nickel_grid)
+
+# combine grid values into dataframe
+grid_data = pd.DataFrame({'Test Temperature (C)': temperature_mesh.ravel(), 'Ni, wt.%': nickel_mesh.ravel()})
+```
+
+Then the prediction grid was transformed using the spline bases.
+```{python}
+# transform temperature and nickel grid
+X_temperature_grid = build_design_matrices([temperature_basis.design_info], grid_data)[0][:, 1:]
+
+X_nickel_grid = build_design_matrices([nickel_basis.design_info], grid_data)[0][:, 1:]
+
+# create temperature-nickel interactions
+X_interactions_grid = np.einsum(
+    'ij,ik->ijk',
+    X_temperature_grid,
+    X_nickel_grid
+).reshape(len(grid_data), -1)
+```
+
+Next, the encoded material was added to the prediction grid and predictions were developed.
+```{python}
+# encode selected material
+material_grid = encoder.transform(pd.DataFrame({'Material': [material]}))
+
+material_grid = np.tile(material_grid, (len(grid_data), 1))
+
+# combine predictors
+X_additive_grid = np.column_stack([X_temperature_grid, X_nickel_grid, X_interactions_grid, material_grid])
+
+# predict impact energy
+y_grid = model_additive.predict(X_additive_grid)
+```
+
+Finally, a predicted surface for the SA508 steel was developed.
+```{python}
+import plotly.graph_objects as go
+
+# reshape predictions to match grid
+impact_mesh = y_grid.reshape(temperature_mesh.shape)
+
+# create 3D surface plot
+fig = go.Figure(data=[go.Surface(x=temperature_mesh, y=nickel_mesh, z=impact_mesh)])
+
+fig.update_layout(
+    title=f'Additive-in-Group Response Surface: {material}',
+    scene=dict(
+        xaxis_title='Test Temperature (°C)',
+        yaxis_title='Nickel Content (wt.%)',
+        zaxis_title='Predicted Impact Energy (J)'
+    ),
+    width=850,
+    height=650
+)
+
+fig.show()
+```
+
+Then the CV MSE was computed for the additive-in-group approach.
+```{python}
+# store validation MSE for each fold
+cv_mse_additive = []
+
+# perform cross-validation
+for train_idx, test_idx in kf.split(df2):
+
+    # split data
+    train_data = df2.iloc[train_idx]
+    test_data = df2.iloc[test_idx]
+
+    # define temperature knots using training data
+    temperature_knots = train_data['Test Temperature (C)'].quantile(
+        knot_percentiles
+    ).values
+
+    temperature_lower = temperature_knots[0]
+    temperature_upper = temperature_knots[-1]
+    temperature_interior = temperature_knots[1:-1]
+
+    # define nickel knots using training data
+    nickel_knots = train_data['Ni, wt.%'].quantile(
+        knot_percentiles
+    ).values
+
+    nickel_lower = nickel_knots[0]
+    nickel_upper = nickel_knots[-1]
+    nickel_interior = nickel_knots[1:-1]
+
+    # create training spline bases
+    temperature_train_basis = dmatrix(
+        "cr(Q('Test Temperature (C)'), knots=temperature_interior, "
+        "lower_bound=temperature_lower, upper_bound=temperature_upper)",
+        train_data,
+        return_type='dataframe'
+    )
+
+    nickel_train_basis = dmatrix(
+        "cr(Q('Ni, wt.%'), knots=nickel_interior, "
+        "lower_bound=nickel_lower, upper_bound=nickel_upper)",
+        train_data,
+        return_type='dataframe'
+    )
+
+    # extract training spline predictors
+    X_temperature_train = temperature_train_basis.iloc[:, 1:].values
+    X_nickel_train = nickel_train_basis.iloc[:, 1:].values
+
+    # create test spline bases using training definitions
+    X_temperature_test = build_design_matrices(
+        [temperature_train_basis.design_info],
+        test_data
+    )[0][:, 1:]
+
+    X_nickel_test = build_design_matrices(
+        [nickel_train_basis.design_info],
+        test_data
+    )[0][:, 1:]
+
+    # create temperature-nickel interactions
+    interactions_train = np.einsum(
+        'ij,ik->ijk',
+        X_temperature_train,
+        X_nickel_train
+    ).reshape(len(train_data), -1)
+
+    interactions_test = np.einsum(
+        'ij,ik->ijk',
+        X_temperature_test,
+        X_nickel_test
+    ).reshape(len(test_data), -1)
+
+    # encode material indicators
+    encoder = OneHotEncoder(drop='first', sparse_output=False)
+
+    material_train = encoder.fit_transform(train_data[['Material']])
+    material_test = encoder.transform(test_data[['Material']])
+
+    # combine predictors for additive-in-group model
+    X_train = np.column_stack([
+        X_temperature_train,
+        X_nickel_train,
+        interactions_train,
+        material_train
+    ])
+
+    X_test = np.column_stack([
+        X_temperature_test,
+        X_nickel_test,
+        interactions_test,
+        material_test
+    ])
+
+    # define response variables
+    y_train = train_data['Impact energy (J)']
+    y_test = test_data['Impact energy (J)']
+
+    # fit additive-in-group model
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+
+    # predict validation observations
+    y_pred = model.predict(X_test)
+
+    # calculate validation MSE
+    cv_mse_additive.append(mean_squared_error(y_test, y_pred))
+
+# calculate average validation MSE
+print(f'Additive-in-Group CV-MSE: {np.mean(cv_mse_additive):.2f}')
+```
+
+#### Interactive-in-group Approach
+The interactive-in-group approach was then used to develop the model. The inteactiv-in-group approach is similar to the full interaction approach, but uses two predictors.
+
+First, the temperature and nickel predictors were combined into one response surface matrix.
+```{python}
+# combine shared response-surface predictors
+X_surface = np.column_stack([X_temperature, X_nickel, X_interactions])
+
+# create material-response surface interactions
+X_material_interactions = np.einsum(
+    'ij,ik->ijk',
+    X_surface,
+    material_encoded
+).reshape(len(df2), -1)
+
+print('Surface matrix:', X_surface.shape)
+print('Material interactions:', X_material_interactions.shape)
+```
+
+Then the interactive-in-group model was assembled by combining the shared surface, material indicators, and material-surface interactions.
+```{python}
+# combine predictors for interactive-in-group model
+X_interactive = np.column_stack([X_surface, material_encoded, X_material_interactions])
+
+print('Interactive design matrix:', X_interactive.shape)
+```
+
+Finally, the model was fit and the in-sample MSE was calculated.
+```{python}
+# fit interactive-in-group regression model
+model_interactive = LinearRegression()
+model_interactive.fit(X_interactive, y)
+
+# calculate training MSE
+y_pred = model_interactive.predict(X_interactive)
+mse_interactive = mean_squared_error(y, y_pred)
+
+print(f'Interactive-in-Group Training MSE: {mse_interactive:.2f}')
+```
+
+Then the predicted surface was shown in a plot for visualization.
+```{python}
+# select material for visualization
+material = 'A533B'
+material_data = df2[df2['Material'] == material]
+
+# create prediction grid
+temperature_grid = np.linspace(
+    material_data['Test Temperature (C)'].min(),
+    material_data['Test Temperature (C)'].max(),
+    50
+)
+
+nickel_grid = np.linspace(
+    material_data['Ni, wt.%'].min(),
+    material_data['Ni, wt.%'].max(),
+    50
+)
+
+temperature_mesh, nickel_mesh = np.meshgrid(
+    temperature_grid, nickel_grid
+)
+
+grid_data = pd.DataFrame({
+    'Test Temperature (C)': temperature_mesh.ravel(),
+    'Ni, wt.%': nickel_mesh.ravel()
+})
+
+# transform grid using existing spline bases
+X_temperature_grid = build_design_matrices(
+    [temperature_basis.design_info], grid_data
+)[0][:, 1:]
+
+X_nickel_grid = build_design_matrices(
+    [nickel_basis.design_info], grid_data
+)[0][:, 1:]
+
+# create temperature-nickel interactions
+X_interactions_grid = np.einsum(
+    'ij,ik->ijk',
+    X_temperature_grid,
+    X_nickel_grid
+).reshape(len(grid_data), -1)
+
+# combine response-surface predictors
+X_surface_grid = np.column_stack([
+    X_temperature_grid,
+    X_nickel_grid,
+    X_interactions_grid
+])
+
+# encode material indicators
+material_grid = encoder.transform(
+    pd.DataFrame({'Material': [material] * len(grid_data)})
+)
+
+# create material-surface interactions
+X_material_interactions_grid = np.einsum(
+    'ij,ik->ijk',
+    X_surface_grid,
+    material_grid
+).reshape(len(grid_data), -1)
+
+# combine predictors
+X_interactive_grid = np.column_stack([
+    X_surface_grid,
+    material_grid,
+    X_material_interactions_grid
+])
+
+# predict impact energy
+y_grid = model_interactive.predict(X_interactive_grid)
+
+# reshape predictions
+impact_mesh = y_grid.reshape(temperature_mesh.shape)
+
+# plot response surface
+fig = go.Figure(data=[
+    go.Surface(
+        x=temperature_mesh,
+        y=nickel_mesh,
+        z=impact_mesh
+    )
+])
+
+fig.update_layout(
+    title=f'Interactive-in-Group Response Surface: {material}',
+    scene=dict(
+        xaxis_title='Test Temperature (°C)',
+        yaxis_title='Nickel Content (wt.%)',
+        zaxis_title='Predicted Impact Energy (J)'
+    ),
+    width=850,
+    height=650
+)
+
+fig.show()
+```
+
+Finally, the CV MSE was calculated for the interactive-in-group model.
+```{python}
+# store validation MSE for each fold
+cv_mse_interactive = []
+
+# perform cross-validation
+for train_idx, test_idx in kf.split(df2):
+
+    # split data
+    train_data = df2.iloc[train_idx]
+    test_data = df2.iloc[test_idx]
+
+    # define temperature knots using training data
+    temperature_knots = train_data['Test Temperature (C)'].quantile(
+        knot_percentiles
+    ).values
+
+    temperature_lower = temperature_knots[0]
+    temperature_upper = temperature_knots[-1]
+    temperature_interior = temperature_knots[1:-1]
+
+    # define nickel knots using training data
+    nickel_knots = train_data['Ni, wt.%'].quantile(
+        knot_percentiles
+    ).values
+
+    nickel_lower = nickel_knots[0]
+    nickel_upper = nickel_knots[-1]
+    nickel_interior = nickel_knots[1:-1]
+
+    # create training spline bases
+    temperature_train_basis = dmatrix(
+        "cr(Q('Test Temperature (C)'), knots=temperature_interior, "
+        "lower_bound=temperature_lower, upper_bound=temperature_upper)",
+        train_data,
+        return_type='dataframe'
+    )
+
+    nickel_train_basis = dmatrix(
+        "cr(Q('Ni, wt.%'), knots=nickel_interior, "
+        "lower_bound=nickel_lower, upper_bound=nickel_upper)",
+        train_data,
+        return_type='dataframe'
+    )
+
+    # extract training spline predictors
+    X_temperature_train = temperature_train_basis.iloc[:, 1:].values
+    X_nickel_train = nickel_train_basis.iloc[:, 1:].values
+
+    # create test spline bases using training definitions
+    X_temperature_test = build_design_matrices(
+        [temperature_train_basis.design_info],
+        test_data
+    )[0][:, 1:]
+
+    X_nickel_test = build_design_matrices(
+        [nickel_train_basis.design_info],
+        test_data
+    )[0][:, 1:]
+
+    # create temperature-nickel interactions
+    interactions_train = np.einsum(
+        'ij,ik->ijk',
+        X_temperature_train,
+        X_nickel_train
+    ).reshape(len(train_data), -1)
+
+    interactions_test = np.einsum(
+        'ij,ik->ijk',
+        X_temperature_test,
+        X_nickel_test
+    ).reshape(len(test_data), -1)
+
+    # encode material indicators
+    encoder = OneHotEncoder(drop='first', sparse_output=False)
+
+    material_train = encoder.fit_transform(train_data[['Material']])
+    material_test = encoder.transform(test_data[['Material']])
+
+    # combine response-surface predictors
+    surface_train = np.column_stack([
+        X_temperature_train,
+        X_nickel_train,
+        interactions_train
+    ])
+
+    surface_test = np.column_stack([
+        X_temperature_test,
+        X_nickel_test,
+        interactions_test
+    ])
+
+    # create material-response surface interactions
+    material_interactions_train = np.einsum(
+        'ij,ik->ijk',
+        surface_train,
+        material_train
+    ).reshape(len(train_data), -1)
+
+    material_interactions_test = np.einsum(
+        'ij,ik->ijk',
+        surface_test,
+        material_test
+    ).reshape(len(test_data), -1)
+
+    # combine predictors for interactive-in-group model
+    X_train = np.column_stack([
+        surface_train,
+        material_train,
+        material_interactions_train
+    ])
+
+    X_test = np.column_stack([
+        surface_test,
+        material_test,
+        material_interactions_test
+    ])
+
+    # define response variables
+    y_train = train_data['Impact energy (J)']
+    y_test = test_data['Impact energy (J)']
+
+    # fit interactive-in-group model
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+
+    # predict validation observations
+    y_pred = model.predict(X_test)
+
+    # calculate validation MSE
+    cv_mse_interactive.append(mean_squared_error(y_test, y_pred))
+
+# calculate average validation MSE
+print(f'Interactive-in-Group CV-MSE: {np.mean(cv_mse_interactive):.2f}')
+```
+
+The CV MSE for the interactive-in-group model was approximately 10% better than for the additive-in-group model.
+
+### Task 3
+**Reparameterize the group predictor with sum-to-zero contrasts (contr.sum) as in this chapter, build the global/deviation penalty.factor vector via attr(X, "assign"), and fit both ridge and lasso. Report, at the cross-validated $\lambda$, which groups’ curves get pulled essentially back to the shared curve and which remain distinct.**
+
+text
+
+### Task 4
+**One-paragraph conclusion: does your dataset support a fully shared, fully separate, or regularized in-between model for the grouping variable you chose? Justify using both predictive evidence (CV-MSE across the ladder and the regularized fit) and interpretive evidence (which groups’ coefficients/curves shrank the most, and whether that tracked group size, distinctiveness of the group’s curve, or something else — be honest if the pattern doesn’t look clean).**
+
+text
+
+### Task 5
+**In the notes above, the R command:**
+
+**contrasts(nhanes_reg$Race1) <- contr.sum(nlevels(nhanes_reg$Race1))**
+
+**implemented a reparameterization of the race indicator variables. Derive the transformation matrix R that takes the standard parameterization to the parameterization implemented by conctr.sum. In other words, what is $R$ such that**
+
+**$Z=XR$**
+
+**where X and Z are as follows:**
+
+**X <- model.matrix(~Race1, data = nhanes)**
+**Z <- model.matrix(~Race1, data = nhanes_reg)**
+
+text

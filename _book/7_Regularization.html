@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>7&nbsp; Regularization Homework Problems – Provines DS 6400: Advanced Machine Learning I</title>
+<title>7&nbsp; Regularization – Provines DS 6400: Advanced Machine Learning I</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -71,6 +71,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
+<link href="./8_Interactions.html" rel="next">
 <link href="./6_Nonlinearity.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -157,7 +158,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./7_Regularization.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization Homework Problems</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./7_Regularization.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -221,7 +222,13 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./7_Regularization.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization Homework Problems</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./8_Interactions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Interactions</span></span></a>
   </div>
 </li>
     </ul>
@@ -266,7 +273,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization Homework Problems</span></h1>
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization</span></h1>
 </div>
 
 
@@ -291,7 +298,7 @@ window.Quarto = {
 <section id="load-data-inspect" class="level2" data-number="7.2">
 <h2 data-number="7.2" class="anchored" data-anchor-id="load-data-inspect"><span class="header-section-number">7.2</span> Load Data &amp; Inspect</h2>
 <p>The riboflavin.rds dataset was intended to be used in R, but was first converted into a CSV file for use in python. After converting the dataset, it was loaded into python and inspected.</p>
-<div id="d4bd7393" class="cell" data-execution_count="1">
+<div id="5fd8bafd" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -697,7 +704,7 @@ window.Quarto = {
 </div>
 </div>
 <p>The dataset has 71 observations and 4088 features. Next, the response variable y was extracted from the dataset and the predictor matrix X was created by dropping y and the sample ID. The shape of both were inspected for confirmation.</p>
-<div id="8340c42b" class="cell" data-execution_count="2">
+<div id="21c32581" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># separate predictors and response</span></span>
@@ -716,7 +723,7 @@ window.Quarto = {
 <h2 data-number="7.3" class="anchored" data-anchor-id="problem-1"><span class="header-section-number">7.3</span> Problem 1</h2>
 <p><strong>Confirm that OLS cannot create a unique solution for this dataset. Attempt to fit a linear model using lm() and report what happens. How many coefficients does R return as NA, and why?</strong></p>
 <p>In python, the linear model can be fit using LinearRegression from sklearn.</p>
-<div id="43b4ca24" class="cell" data-execution_count="3">
+<div id="8c151f1d" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression</span>
@@ -745,7 +752,7 @@ Intercept: 0.22058943050540503</code></pre>
 <li><span class="math inline">\(p\)</span> = number of predictors (columns)</li>
 </ul>
 <p>The actual rank of the design matrix can be computed using the following code.</p>
-<div id="d8bfb9df" class="cell" data-execution_count="4">
+<div id="4c0bd51e" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -781,7 +788,7 @@ Rank deficiency: 4018</code></pre>
 <p>This penalty term shrinks the coefficients towards zero, which helps to reduce overfitting and improve model generalization. The strength of the penalty is controlled by the hyperparameter <span class="math inline">\(\lambda\)</span>. Larger <span class="math inline">\(\lambda\)</span> values result in greater shrinkage of the coefficients, while smaller values allow the coefficients to be closer to their ordinary least squares estimates.</p>
 <p>The ridge regression was performed using the Ridge library from sklearn. Cross validation was performed using Kfold and cross_val_score. Lambda values were defined on a logarithmic scale from 10^2 to 10^4. 20 different lambda values were evaluated, logarithmically distributed within the scale.</p>
 <p>First, the features were standardized using the StandardScalar library from sklearn. This library scales the features to have a mean of 0 and standard deviation of 1. This was done because <span class="math inline">\(\beta\)</span> coefficients need to be on the same scale for the penalty term to be effective.</p>
-<div id="a274395c" class="cell" data-execution_count="5">
+<div id="3c2bdd16" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> Ridge</span>
@@ -797,7 +804,7 @@ Rank deficiency: 4018</code></pre>
 </details>
 </div>
 <p>The StandardScaler is applied separately within each fold of the cross-validation within the pipeline.</p>
-<div id="8049ed04" class="cell" data-execution_count="6">
+<div id="ffe68982" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># initialize list to store cross-validation mean squared error (MSE)</span></span>
@@ -815,7 +822,7 @@ Rank deficiency: 4018</code></pre>
 <p>Next, <span class="math inline">\(\lambda_{\min}\)</span> and <span class="math inline">\(\lambda_{1se}\)</span> were computed. These are defined as follows:<br>
 - <span class="math inline">\(\lambda_{\min}\)</span> = Lambda value that produces the minimum cross-validation MSE.<br>
 - <span class="math inline">\(\lambda_{1se}\)</span> = Largest lambda value with cross-validation MSE within one standard error of the minimum.</p>
-<div id="bf171365" class="cell" data-execution_count="7">
+<div id="e8f59978" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># identify index of minimum cross validation MSE</span></span>
@@ -834,7 +841,7 @@ Minimum CV-MSE: 0.28877092999069953</code></pre>
 </div>
 </div>
 <p><span class="math inline">\(\lambda_{1se}\)</span> was computed by re-running the cross-validation using the <span class="math inline">\(\lambda_{\min}\)</span> value and calculating the standard error fo the cross-validation MSE across the 10 folds.</p>
-<div id="7d58b4b4" class="cell" data-execution_count="8">
+<div id="868a2822" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit ridge regression at lambda_min</span></span>
@@ -852,7 +859,7 @@ Minimum CV-MSE: 0.28877092999069953</code></pre>
 </div>
 </div>
 <p>Then the one standard error cutoff value was calculated by adding the standard error to the minimum cross-validation MSE. The largest lambda value within this cutoff was identified as <span class="math inline">\(\lambda_{1se}\)</span>.</p>
-<div id="a5217816" class="cell" data-execution_count="9">
+<div id="93edf70b" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># calculate one-standard-error cutoff</span></span>
@@ -870,7 +877,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 </div>
 </div>
 <p>Finally, a plot of the cross-validation MSE was created with vertical lines for <span class="math inline">\(\lambda_{\min}\)</span> and <span class="math inline">\(\lambda_{1se}\)</span>. The x-axis used a log scale to visualize the relationship between lambda and cross-validation MSE.</p>
-<div id="b5b59cc1" class="cell" data-execution_count="10">
+<div id="c59062df" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -907,7 +914,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 <h2 data-number="7.5" class="anchored" data-anchor-id="problem-3"><span class="header-section-number">7.5</span> Problem 3</h2>
 <p><strong>Plot the ridge coefficient path -<span class="math inline">\(log(\lambda)\)</span> (a previous version omitted the negative sign) on the x-axis, coefficient values on the y-axis. Describe qualitatively what happens to the coefficients as <span class="math inline">\(\lambda\)</span> increases. Does any coefficient reach exactly zero?</strong></p>
 <p>First, the ridge coefficients across the lambda grid were calculated and extracted.</p>
-<div id="dfec70ea" class="cell" data-execution_count="11">
+<div id="61ede30f" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># initialize list to store ridge coefficients</span></span>
@@ -932,7 +939,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 </div>
 </div>
 <p>Next, the ridge coefficients were plotted.</p>
-<div id="36589929" class="cell" data-execution_count="12">
+<div id="7ae665ea" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># plot ridge coefficient paths</span></span>
@@ -957,7 +964,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 </div>
 </div>
 <p>As lambda increases, the coefficient values decrease towards zero, but none appear to reach exaclty zero. This was verified using the code below.</p>
-<div id="c9c241bd" class="cell" data-execution_count="13">
+<div id="69c495b0" class="cell" data-execution_count="13">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># count coefficients that are exactly zero</span></span>
@@ -989,7 +996,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 \]</span></p>
 <p>The lasso penalty shrinks some coefficients to exactly zero, which allows for feature selection.</p>
 <p>The lasso regression was performed using the lasso library from sklearn. Lambda values were defined on a log scale, similar to what was done for problem 2.</p>
-<div id="9b9ee102" class="cell" data-execution_count="14">
+<div id="849b67c3" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> Lasso</span>
@@ -1005,7 +1012,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 </details>
 </div>
 <p>Next, the lasso regression was fit across the lambda grid and the cross-validation MSE was calculated.</p>
-<div id="e67eab21" class="cell" data-execution_count="15">
+<div id="314e6c36" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># initialize list to store cross-validation mean squared error (MSE)</span></span>
@@ -1021,7 +1028,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 </details>
 </div>
 <p>Then the minimum cross-validation MSE and corresponding <span class="math inline">\(\lambda_{min}\)</span> were identified.</p>
-<div id="3f7f64ff" class="cell" data-execution_count="16">
+<div id="92659aa2" class="cell" data-execution_count="16">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># identify index of minimum cross-validation MSE</span></span>
@@ -1040,7 +1047,7 @@ Minimum CV-MSE: 0.2075410417878735</code></pre>
 </div>
 </div>
 <p><span class="math inline">\(\lambda_{1se}\)</span> was computed following the same procedure as in problem 2, by re-running the cross-validation using the <span class="math inline">\(\lambda_{\min}\)</span> value and calculating the standard error for the cross-validation MSE across the 10 folds.</p>
-<div id="2f5e3eee" class="cell" data-execution_count="17">
+<div id="bb3020b5" class="cell" data-execution_count="17">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit lasso at lambda_min</span></span>
@@ -1058,7 +1065,7 @@ Minimum CV-MSE: 0.2075410417878735</code></pre>
 </div>
 </div>
 <p>Then, the one standard error cutoff value was calculated and the largest lambda value within this cutoff was identified as <span class="math inline">\(\lambda_{1se}\)</span>.</p>
-<div id="919fd4f5" class="cell" data-execution_count="18">
+<div id="e015617c" class="cell" data-execution_count="18">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># calculate one-standard-error cutoff</span></span>
@@ -1076,7 +1083,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </div>
 </div>
 <p>Finally, the lasso model was fit using <span class="math inline">\(\lambda_{1se}\)</span> and the number of retained features were calculated.</p>
-<div id="bc0c9004" class="cell" data-execution_count="19">
+<div id="06dd2708" class="cell" data-execution_count="19">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit lasso at lambda_1se</span></span>
@@ -1098,7 +1105,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </div>
 <p>This confirmed that 27 features were retained, having non-zero coefficients. This demonstrates lasso’s ability to perform feature selection.</p>
 <p>Next, the coefficients across the lambda grid were calculated and extracted for plotting the coefficient path.</p>
-<div id="09a4d1e1" class="cell" data-execution_count="20">
+<div id="9659c489" class="cell" data-execution_count="20">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># initialize list to store lasso coefficients</span></span>
@@ -1118,7 +1125,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </details>
 </div>
 <p>The lasso coefficients were then plotted for visualization. <span class="math inline">\(\lambda_{1se}\)</span> is included on the plot to show where the which features are retained.</p>
-<div id="75c8e252" class="cell" data-execution_count="21">
+<div id="a05cc250" class="cell" data-execution_count="21">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># plot lasso coefficient paths</span></span>
@@ -1147,7 +1154,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </div>
 </div>
 <p>Finally, the cross-validation MSE results were plotted for visualization, with vertical lines at <span class="math inline">\(\lambda_{min}\)</span> and <span class="math inline">\(\lambda_{1se}\)</span>.</p>
-<div id="2a739193" class="cell" data-execution_count="22">
+<div id="56d092f5" class="cell" data-execution_count="22">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># plot cross-validation MSE</span></span>
@@ -1189,7 +1196,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 \right]
 \]</span></p>
 <p>First, the elastic net was fit across a grid of <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\lambda\)</span> values.</p>
-<div id="066db547" class="cell" data-execution_count="23">
+<div id="ffeaeeb7" class="cell" data-execution_count="23">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> ElasticNet</span>
@@ -1202,7 +1209,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </details>
 </div>
 <p>Next, the elastic net model was fit for each combination of <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\lambda\)</span>, and the cross-validation MSE was calculated.</p>
-<div id="f39632fc" class="cell" data-execution_count="24">
+<div id="7de28314" class="cell" data-execution_count="24">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># store results for each alpha</span></span>
@@ -1226,7 +1233,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </details>
 </div>
 <p>Then the results were converted to a dataframe for display.</p>
-<div id="8ef04b36" class="cell" data-execution_count="25">
+<div id="374fbb7d" class="cell" data-execution_count="25">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># convert results to a dataframe</span></span>
@@ -1249,7 +1256,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </div>
 <p>When <span class="math inline">\(\alpha\)</span> = 0.75, it produced the lowest CV-MSE, making it the best of the three elastic net models evaluated.</p>
 <p>Next, the number of features retained was calculated for each <span class="math inline">\(\alpha\)</span> value.</p>
-<div id="50d5d79e" class="cell" data-execution_count="26">
+<div id="d4673e80" class="cell" data-execution_count="26">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># store the number of retained features</span></span>
@@ -1377,7 +1384,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 <section id="computation" class="level3" data-number="7.9.8">
 <h3 data-number="7.9.8" class="anchored" data-anchor-id="computation"><span class="header-section-number">7.9.8</span> Computation</h3>
 <p>First, the data was loaded into python, and the predictor and target matrices were separated.</p>
-<div id="c177db69" class="cell" data-execution_count="27">
+<div id="88e8e649" class="cell" data-execution_count="27">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -1398,7 +1405,7 @@ y shape: (71,)</code></pre>
 </div>
 </div>
 <p>First, the predictors were standardized. This will allow the magnitude of the <span class="math inline">\(\beta\)</span> coefficients to be comparable, making shrinkage easier to interpret. The StandardScaler library was used for stsandardization, scaling each predictor to have a mean of 0 and a standard deviation of 1.</p>
-<div id="5dc3ace8" class="cell" data-execution_count="28">
+<div id="3f17dc71" class="cell" data-execution_count="28">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
@@ -1426,7 +1433,7 @@ Standard deviations: [1. 1. 1. 1. 1.]</code></pre>
 - <span class="math inline">\(\tau\)</span> = global shrinkage parameter<br>
 - <span class="math inline">\(\tau \lambda_j\)</span> = conditional standard deviation of <span class="math inline">\(\beta_j\)</span></p>
 <p>The predictor matrix, y, was then inspected to determine values for the mean and standard deviation the data.</p>
-<div id="73d6f089" class="cell" data-execution_count="29">
+<div id="0682d622" class="cell" data-execution_count="29">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Mean:"</span>, y.mean())</span>
@@ -1479,7 +1486,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 <p>where: - $_i = conditional mean of the distribution for observation i<br>
 - <span class="math inline">\(\sigma\)</span> = residual standard deviation<br>
 - <span class="math inline">\(y_i\)</span> = observed response for observation i</p>
-<div id="8e59cc92" class="cell" data-execution_count="30">
+<div id="c626c606" class="cell" data-execution_count="30">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pymc <span class="im">as</span> pm</span>
@@ -1510,7 +1517,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </div>
 </div>
 <p>After the model was defined, it was used to generate prior predictive samples. These prior predictive samples were generated without looking at the dataset. Their main purpose is to verify that the assumed priors can be used to generate plausible data. Quartiles of the prior predictions were evaluated to evaluate the model and priors.</p>
-<div id="2c9539e2" class="cell" data-execution_count="31">
+<div id="6c555f28" class="cell" data-execution_count="31">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -1539,7 +1546,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 \]</span></p>
 <p>where: <span class="math inline">\(p_O\)</span> = expected number of meaningful predictors <span class="math inline">\(p\)</span> = total number of predictors (4,088) <span class="math inline">\(\sigma\)</span> = residual standard deviation <span class="math inline">\(n\)</span> = number of observations (71)</p>
 <p>It was assumed that there was <span class="math inline">\(p_O\)</span> = 25 meaningful genes in the riboflavin dataset. The model was redefined using these parameters.</p>
-<div id="f24bcd66" class="cell" data-execution_count="32">
+<div id="3ffca157" class="cell" data-execution_count="32">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pymc <span class="im">as</span> pm</span>
@@ -1574,7 +1581,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </details>
 </div>
 <p>Then the new model was used to generate new prior predictions.</p>
-<div id="35545c1d" class="cell" data-execution_count="33">
+<div id="ef020e1c" class="cell" data-execution_count="33">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -1598,7 +1605,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </div>
 <p>The updated model prior predictions ranged from -39.1 to 26.7, with a mean of -7.04. The updated <span class="math inline">\(\tau\)</span> produced a substantial improvement, with the mean of the prior predictions closely resembling the observed mean (-7.16). Even so, the heavy tails of the half-Cauchy distribution allowed some large <span class="math inline">\(\beta\)</span> values near the ends of the prior predictions.</p>
 <p>Next, a plot was generated to compare the distributions of the observations vs.&nbsp;the prior predictions using the model.</p>
-<div id="76e6fa05" class="cell" data-execution_count="34">
+<div id="0ac137eb" class="cell" data-execution_count="34">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -1634,7 +1641,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </div>
 <p>As shown in the figure, the prior predictions follow a similar distribution shape as the observations, but the heavier tails allow for more prior predictions to occur on the ends of the dataset. This shows that the prior used to generate the model are plausible.</p>
 <p>Then, posterior sampling was conducted. This step introduces the observations with the priors, and the horseshoe estimator learns which <span class="math inline">\(\beta\)</span> coefficients are meaningful and which should receive strong shrinkage.</p>
-<div id="573f95dc" class="cell" data-execution_count="35">
+<div id="084e6d68" class="cell" data-execution_count="35">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co"># # generate posterior samples</span></span>
@@ -1644,7 +1651,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </div>
 <p>TEXT ABOUT RESULTS</p>
 <p>The results were inspected to evaluate the model.</p>
-<div id="f7d9f7e6" class="cell" data-execution_count="36">
+<div id="115c1699" class="cell" data-execution_count="36">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="co"># import arviz as az</span></span>
@@ -1661,7 +1668,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </div>
 <p>TEXT ABOUT RESULTS</p>
 <p>Then the <span class="math inline">\(\beta\)</span> coefficients were used to develop posterior mean predictions.</p>
-<div id="2455b66b" class="cell" data-execution_count="37">
+<div id="ec01c02b" class="cell" data-execution_count="37">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co"># beta_0_mean = trace.posterior["beta_0"].mean().item()</span></span>
@@ -1672,7 +1679,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </details>
 </div>
 <p>Finally, the mean squared error was computed on the training dataset.</p>
-<div id="f789a3b9" class="cell" data-execution_count="38">
+<div id="036197c0" class="cell" data-execution_count="38">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="co"># from sklearn.metrics import mean_squared_error</span></span>
@@ -2096,6 +2103,9 @@ y_i \sim N(\hat{y}_i,\sigma^2)
       </a>          
   </div>
   <div class="nav-page nav-page-next">
+      <a href="./8_Interactions.html" class="pagination-link" aria-label="Interactions">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Interactions</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
   </div>
 </nav>
 </div> <!-- /content -->

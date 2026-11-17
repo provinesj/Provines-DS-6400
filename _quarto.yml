@@ -13,6 +13,7 @@ book:
     - 5_Models.qmd
     - 6_Nonlinearity.qmd
     - 7_Regularization.qmd
+    - 8_Interactions.qmd
     
     
 
