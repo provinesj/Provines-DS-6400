@@ -117,8 +117,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -222,7 +236,13 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./7_Regularization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization Homework Problems</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./8_Interactions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Interactions</span></span></a>
   </div>
 </li>
     </ul>
@@ -290,14 +310,14 @@ window.Quarto = {
 </section>
 <section id="study-details" class="level3" data-number="3.1.5">
 <h3 data-number="3.1.5" class="anchored" data-anchor-id="study-details"><span class="header-section-number">3.1.5</span> Study Details</h3>
-<p>The authors presented a 0.632+ bootstrap method, which was developed to be an improvement on the 0.632 bootstrap method. The 0.632 model gets its name because during bootstrap sampling, on average, there is approximately 63.2% of the original observations from the original dataset that that appear at least once in a bootstrap sample, leaving approximately 36.8% as out-of-bag observations. These percentages can be derived from the following equations. <span class="math display">\[
+<p>The authors presented a 0.632+ bootstrap method, which was developed to be an improvement on the 0.632 bootstrap method. The 0.632 model gets its name because during bootstrap sampling, on average, there is approximately 63.2% of the original observations from the original dataset that that appear at least once in a bootstrap sample, leaving approximately 36.8% as out-of-bag observations. These percentages can be derived from the following equations. <span class="math display">
 P(\text{observation appears}) = 1 - e^{-1} = 0.632 \\
 P(\text{observation is left out}) = e^{-1} = 0.368
-\]</span></p>
-<p>The 0.632 method consists of calculating two error estimates: one in which the model is trained on the bootstrap sample and evaluated on the same observations and the other in which the model is trained on the bootstrap sample and evaluated on the observations not selected during bootstrap sampling. The 0.632 model error is then given by the following equation. <span class="math display">\[
+</span></p>
+<p>The 0.632 method consists of calculating two error estimates: one in which the model is trained on the bootstrap sample and evaluated on the same observations and the other in which the model is trained on the bootstrap sample and evaluated on the observations not selected during bootstrap sampling. The 0.632 model error is then given by the following equation. <span class="math display">
 \widehat{Err}^{(.632)} = 0.368\,\overline{err} + 0.632\,\widehat{Err}^{(1)}
-\]</span></p>
-<p><span class="math display">\[
+</span></p>
+<p><span class="math display">
 \begin{aligned}
 &amp;\text{where:} \\
 \widehat{\mathit{Err}}^{(.632)} ={}&amp; \text{estimated error using the .632 approach} \\
@@ -306,28 +326,28 @@ P(\text{observation is left out}) = e^{-1} = 0.368
 \widehat{\mathit{Err}}^{(1)} ={}&amp; \text{estimated error when the model is trained on a bootstrap} \\
 &amp;\text{sample and tested on out-of-bag samples } (\mathit{Err}_{\text{oob}} \text{ in computation})
 \end{aligned}
-\]</span></p>
-<p>The 0.632+ bootstrap method presesented in the paper improves on the 0.632 method by using a weight factor applied to both errors. This weight factor is determined based on the relative overfitting of the model compared to the error of the model if no information were known about the model. The relative overfitting rate is given by the following equation. <span class="math display">\[
+</span></p>
+<p>The 0.632+ bootstrap method presesented in the paper improves on the 0.632 method by using a weight factor applied to both errors. This weight factor is determined based on the relative overfitting of the model compared to the error of the model if no information were known about the model. The relative overfitting rate is given by the following equation. <span class="math display">
 \widehat{R} = \frac{\widehat{Err}^{(1)} - \overline{err}}
 {\widehat{\gamma} - \overline{err}}
-\]</span></p>
-<p><span class="math display">\[
+</span></p>
+<p><span class="math display">
 \begin{aligned}
 &amp;\text{where:} \\
 \widehat{R} ={}&amp; \text{relative overfitting factor} \\
 \widehat{\gamma} ={}&amp; \text{no information error }
   (\mathit{Err}_{\text{no info}} \text{ in computation})
 \end{aligned}
-\]</span></p>
-<p>The relative overfitting rate ranges from 0 with no overfitting (<span class="math inline">\(\widehat{Err}^{(1)} = \overline{err}\)</span>) to 1, with overfitting equal to the no-information value <span class="math inline">\(\widehat{\gamma} - \overline{err}\)</span>.</p>
-<p>The weight factor can then be calculated using the following equation. The weight factor ranges from 0.632 if <span class="math inline">\(\widehat{R} = 0\)</span> to 1 if <span class="math inline">\(\widehat{R} = 1\)</span>. <span class="math display">\[
+</span></p>
+<p>The relative overfitting rate ranges from 0 with no overfitting (<span class="math inline">\widehat{Err}^{(1)} = \overline{err}</span>) to 1, with overfitting equal to the no-information value <span class="math inline">\widehat{\gamma} - \overline{err}</span>.</p>
+<p>The weight factor can then be calculated using the following equation. The weight factor ranges from 0.632 if <span class="math inline">\widehat{R} = 0</span> to 1 if <span class="math inline">\widehat{R} = 1</span>. <span class="math display">
 \widehat{w} = \frac{0.632}{1 - 0.368\widehat{R}}
-\]</span></p>
-<p>Finally, the .632+ error can be calculated using the following equation. The .632+ error ranges from <span class="math inline">\(\widehat{Err}^{(.632+)}\)</span> to <span class="math inline">\(\widehat{Err}^{(1)}\)</span>. <span class="math display">\[
+</span></p>
+<p>Finally, the .632+ error can be calculated using the following equation. The .632+ error ranges from <span class="math inline">\widehat{Err}^{(.632+)}</span> to <span class="math inline">\widehat{Err}^{(1)}</span>. <span class="math display">
 \widehat{Err}^{(.632+)}
 = (1-\widehat{w})\cdot\overline{err}
 + \widehat{w}\cdot\widehat{Err}^{(1)}
-\]</span></p>
+</span></p>
 <p>In the paper, the authors analyzed the error predictions of various models developed from 24 different datasets using both the 0.632+ method and CV. Some datasets were simulted, while others were subsets of actual data. The datasets consisted of sample sizes ranging from 12 to 100, various distributions, class sizes ranging from 2 to 15, and various model types used. The authors found that 50 bootstrap samples were sufficient for their experiments. In all 24 experiments, the 0.632+ method outperformed CV.</p>
 </section>
 <section id="computation-plan" class="level3" data-number="3.1.6">

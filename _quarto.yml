@@ -24,6 +24,7 @@ format:
     code-overflow: wrap
     code-fold: true
     code-summary: "Show the code"
+    html-math-method: katex
 
 jupyter: python3
 

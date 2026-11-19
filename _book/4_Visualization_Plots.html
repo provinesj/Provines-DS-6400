@@ -117,8 +117,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -222,7 +236,13 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./7_Regularization.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization Homework Problems</span></span></a>
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regularization</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./8_Interactions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Interactions</span></span></a>
   </div>
 </li>
     </ul>
@@ -296,20 +316,20 @@ window.Quarto = {
 </section>
 <section id="algorithm" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="algorithm"><span class="header-section-number">4.2</span> Algorithm</h2>
-<p>Let’s say input = Data point <span class="math inline">\({x}^{i}\)</span> to explain feature <span class="math inline">\({j}\)</span>.</p>
+<p>Let’s say input = Data point <span class="math inline">{x}^{i}</span> to explain feature <span class="math inline">{j}</span>.</p>
 <section id="for-numerical-features" class="level3" data-number="4.2.1">
 <h3 data-number="4.2.1" class="anchored" data-anchor-id="for-numerical-features"><span class="header-section-number">4.2.1</span> For numerical features:</h3>
 <ol type="1">
-<li>Create equidistant value grid: <span class="math inline">\(z_1,...,z_K\)</span> where typically <span class="math inline">\(z_1 = min(x_j)\)</span> <span class="math inline">\(z_k = max(x_j)\)</span></li>
-<li>For each grid value: <span class="math inline">\(z_k \in \{z_1,...,z_K\}\)</span>:
+<li>Create equidistant value grid: <span class="math inline">z_1,...,z_K</span> where typically <span class="math inline">z_1 = min(x_j)</span> <span class="math inline">z_k = max(x_j)</span></li>
+<li>For each grid value: <span class="math inline">z_k \in \{z_1,...,z_K\}</span>:
 <ol type="1">
-<li>Create new data point: <span class="math inline">\(x^{(i)}_{j:=z_k}\)</span></li>
-<li>Get prediction: <span class="math inline">\(\widehat{f}\left(x^{(i)}_{j:=z_k}\right)\)</span></li>
+<li>Create new data point: <span class="math inline">x^{(i)}_{j:=z_k}</span></li>
+<li>Get prediction: <span class="math inline">\widehat{f}\left(x^{(i)}_{j:=z_k}\right)</span></li>
 </ol></li>
 <li>Visualize the CP curves:
 <ul>
-<li>Plot line for data points <span class="math inline">\(\left\{z_l, \widehat{f}\left(x^{(i)}_{j:=z_l}\right)\right\}_{l=1}^{K}\)</span></li>
-<li>Plot dot for original data point <span class="math inline">\(\left(x_k^{(i)}, \widehat{f}\left(x^{(i)}\right)\right)\)</span></li>
+<li>Plot line for data points <span class="math inline">\left\{z_l, \widehat{f}\left(x^{(i)}_{j:=z_l}\right)\right\}_{l=1}^{K}</span></li>
+<li>Plot dot for original data point <span class="math inline">\left(x_k^{(i)}, \widehat{f}\left(x^{(i)}\right)\right)</span></li>
 </ul></li>
 </ol>
 <p>The more grid values, the more fine-grained the CP curve, but the more calls you have to make to predict the function of the model.</p>
@@ -317,11 +337,11 @@ window.Quarto = {
 <section id="for-categorical-features" class="level3" data-number="4.2.2">
 <h3 data-number="4.2.2" class="anchored" data-anchor-id="for-categorical-features"><span class="header-section-number">4.2.2</span> For categorical features:</h3>
 <ol type="1">
-<li>Create list of unique categories: <span class="math inline">\(z_1,...,z_K\)</span></li>
-<li>For each category: <span class="math inline">\(z_k \in \{z_1,...,z_K\}\)</span>:
+<li>Create list of unique categories: <span class="math inline">z_1,...,z_K</span></li>
+<li>For each category: <span class="math inline">z_k \in \{z_1,...,z_K\}</span>:
 <ol type="1">
-<li>Create new data point: <span class="math inline">\(x^{(i)}_{j:=z_k}\)</span></li>
-<li>Get prediction: <span class="math inline">\(\widehat{f}\left(x^{(i)}_{j:=z_k}\right)\)</span></li>
+<li>Create new data point: <span class="math inline">x^{(i)}_{j:=z_k}</span></li>
+<li>Get prediction: <span class="math inline">\widehat{f}\left(x^{(i)}_{j:=z_k}\right)</span></li>
 </ol></li>
 <li>Create bar plot or dot plot with categories on x-axis and predictions on y-axis.</li>
 </ol>
@@ -415,7 +435,7 @@ window.Quarto = {
 </section>
 <section id="computation" class="level2" data-number="4.5">
 <h2 data-number="4.5" class="anchored" data-anchor-id="computation"><span class="header-section-number">4.5</span> Computation</h2>
-<p>First, a simulated dataset was created with the following model: <span class="math display">\[
+<p>First, a simulated dataset was created with the following model: <span class="math display">
 \begin{aligned}
 E[Y \mid X] &amp;= \sqrt{5}\,\operatorname{sigmoid}(X_1 + X_3)
 + \sqrt{5}\,\operatorname{sigmoid}(X_2)X_3 \\[6pt]
@@ -425,7 +445,7 @@ X_1, X_2 &amp;\sim N(0,1) \\
 X_3 &amp;\sim \operatorname{Bernoulli}(p=0.4) \\
 \operatorname{sigmoid}(x) &amp;= \frac{1}{1+e^{-x}}
 \end{aligned}
-\]</span></p>
+</span></p>
 <p>The X_1, X_2, and X_3 features were created based on the model. A dataset, X, of with an assumed 1,000 observations was created.</p>
 <div id="59958a2c" class="cell" data-execution_count="1">
 <details class="code-fold">
@@ -2087,21 +2107,21 @@ function forceTheme(elementId) {
 forceTheme('sk-container-id-1');</script>
 </div>
 </div>
-<p>The alpha hyperparameter controls the penalty in the loss function that discourages large regression coefficients. This is done to prevent the model from becoming overly sensitive to small changes in the predictors and can reduce overfitting. <span class="math display">\[
+<p>The alpha hyperparameter controls the penalty in the loss function that discourages large regression coefficients. This is done to prevent the model from becoming overly sensitive to small changes in the predictors and can reduce overfitting. <span class="math display">
 \min_{\beta}
 \left[
 \sum_{i=1}^{n}(y_i-\hat{y}_i)^2
 +
 \alpha\sum_{j=1}^{p}\beta_j^2
 \right].
-\]</span></p>
+</span></p>
 <p>where:<br>
-- <span class="math inline">\(n\)</span> is the number of observations.<br>
-- <span class="math inline">\(p\)</span> is the number of predictor variables. (depends on number of transformed features)<br>
-- <span class="math inline">\(y_i\)</span> is the observed response for observation <span class="math inline">\(i\)</span>.<br>
-- <span class="math inline">\(\hat{y}_i\)</span> is the predicted response for observation <span class="math inline">\(i\)</span>.<br>
-- <span class="math inline">\(\beta_j\)</span> is the regression coefficient for predictor <span class="math inline">\(j\)</span>.<br>
-- <span class="math inline">\(\alpha\)</span> is the regularization parameter that controls the strength of the penalty on the regression coefficients.</p>
+- <span class="math inline">n</span> is the number of observations.<br>
+- <span class="math inline">p</span> is the number of predictor variables. (depends on number of transformed features)<br>
+- <span class="math inline">y_i</span> is the observed response for observation <span class="math inline">i</span>.<br>
+- <span class="math inline">\hat{y}_i</span> is the predicted response for observation <span class="math inline">i</span>.<br>
+- <span class="math inline">\beta_j</span> is the regression coefficient for predictor <span class="math inline">j</span>.<br>
+- <span class="math inline">\alpha</span> is the regularization parameter that controls the strength of the penalty on the regression coefficients.</p>
 <p>A partial effects (Ceteris Paribus) plot was developed to visualize how the prediction of Y changes when X_1 and X_3 are held constant at their median values (assumed) and X_2 is allowed to vary over its observed range.</p>
 <div id="53ca057c" class="cell" data-execution_count="5">
 <details class="code-fold">

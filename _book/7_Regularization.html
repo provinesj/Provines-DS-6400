@@ -117,8 +117,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -743,13 +757,13 @@ Intercept: 0.22058943050540503</code></pre>
 </div>
 <p>This result confirms that a linear model was successfully fitted with 4089 coefficients, including the intercept. This is correct since the design matrix includes 4088 predictors and one intercept term.</p>
 <p>However, since the number of predictors exceeds the number of observations, the model cannot produce a unique solution. This is due to the rank of the design matrix being less than total number of coefficients.</p>
-<p>The rank of the matrix the number of linearly indepdendent columns and is defined by the following equation. <span class="math display">\[
+<p>The rank of the matrix the number of linearly indepdendent columns and is defined by the following equation. <span class="math display">
 \text{Rank}(X) \leq \min(n,p)
-\]</span></p>
+</span></p>
 <p>Where:</p>
 <ul>
-<li><span class="math inline">\(n\)</span> = number of observations (rows)</li>
-<li><span class="math inline">\(p\)</span> = number of predictors (columns)</li>
+<li><span class="math inline">n</span> = number of observations (rows)</li>
+<li><span class="math inline">p</span> = number of predictors (columns)</li>
 </ul>
 <p>The actual rank of the design matrix can be computed using the following code.</p>
 <div id="4c0bd51e" class="cell" data-execution_count="4">
@@ -780,14 +794,14 @@ Rank deficiency: 4018</code></pre>
 </section>
 <section id="problem-2" class="level2" data-number="7.4">
 <h2 data-number="7.4" class="anchored" data-anchor-id="problem-2"><span class="header-section-number">7.4</span> Problem 2</h2>
-<p><strong>Problem 2. Fit ridge regression using glmnet (alpha = 0). Select <span class="math inline">\(\lambda\)</span> via 10-fold cross-validation. Report <span class="math inline">\(\lambda_{min}\)</span> and <span class="math inline">\(\lambda_1se\)</span>. Plot the CV error curve with the two vertical lines. How does CV-MSE change as <span class="math inline">\(\lambda\)</span> increases?</strong></p>
-<p>Below is the ridge regression penalty on the size of the coefficient vector <span class="math inline">\(\beta\)</span>. <span class="math display">\[
+<p><strong>Problem 2. Fit ridge regression using glmnet (alpha = 0). Select <span class="math inline">\lambda</span> via 10-fold cross-validation. Report <span class="math inline">\lambda_{min}</span> and <span class="math inline">\lambda_1se</span>. Plot the CV error curve with the two vertical lines. How does CV-MSE change as <span class="math inline">\lambda</span> increases?</strong></p>
+<p>Below is the ridge regression penalty on the size of the coefficient vector <span class="math inline">\beta</span>. <span class="math display">
 \text{Minimize:}
 \sum_{i=1}^{n}(y_i-\hat{y}_i)^2 + \lambda\sum_{j=1}^{p}\beta_j^2
-\]</span></p>
-<p>This penalty term shrinks the coefficients towards zero, which helps to reduce overfitting and improve model generalization. The strength of the penalty is controlled by the hyperparameter <span class="math inline">\(\lambda\)</span>. Larger <span class="math inline">\(\lambda\)</span> values result in greater shrinkage of the coefficients, while smaller values allow the coefficients to be closer to their ordinary least squares estimates.</p>
+</span></p>
+<p>This penalty term shrinks the coefficients towards zero, which helps to reduce overfitting and improve model generalization. The strength of the penalty is controlled by the hyperparameter <span class="math inline">\lambda</span>. Larger <span class="math inline">\lambda</span> values result in greater shrinkage of the coefficients, while smaller values allow the coefficients to be closer to their ordinary least squares estimates.</p>
 <p>The ridge regression was performed using the Ridge library from sklearn. Cross validation was performed using Kfold and cross_val_score. Lambda values were defined on a logarithmic scale from 10^2 to 10^4. 20 different lambda values were evaluated, logarithmically distributed within the scale.</p>
-<p>First, the features were standardized using the StandardScalar library from sklearn. This library scales the features to have a mean of 0 and standard deviation of 1. This was done because <span class="math inline">\(\beta\)</span> coefficients need to be on the same scale for the penalty term to be effective.</p>
+<p>First, the features were standardized using the StandardScalar library from sklearn. This library scales the features to have a mean of 0 and standard deviation of 1. This was done because <span class="math inline">\beta</span> coefficients need to be on the same scale for the penalty term to be effective.</p>
 <div id="3c2bdd16" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -819,9 +833,9 @@ Rank deficiency: 4018</code></pre>
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    cv_mse.append(<span class="op">-</span>scores.mean())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Next, <span class="math inline">\(\lambda_{\min}\)</span> and <span class="math inline">\(\lambda_{1se}\)</span> were computed. These are defined as follows:<br>
-- <span class="math inline">\(\lambda_{\min}\)</span> = Lambda value that produces the minimum cross-validation MSE.<br>
-- <span class="math inline">\(\lambda_{1se}\)</span> = Largest lambda value with cross-validation MSE within one standard error of the minimum.</p>
+<p>Next, <span class="math inline">\lambda_{\min}</span> and <span class="math inline">\lambda_{1se}</span> were computed. These are defined as follows:<br>
+- <span class="math inline">\lambda_{\min}</span> = Lambda value that produces the minimum cross-validation MSE.<br>
+- <span class="math inline">\lambda_{1se}</span> = Largest lambda value with cross-validation MSE within one standard error of the minimum.</p>
 <div id="e8f59978" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -840,7 +854,7 @@ Rank deficiency: 4018</code></pre>
 Minimum CV-MSE: 0.28877092999069953</code></pre>
 </div>
 </div>
-<p><span class="math inline">\(\lambda_{1se}\)</span> was computed by re-running the cross-validation using the <span class="math inline">\(\lambda_{\min}\)</span> value and calculating the standard error fo the cross-validation MSE across the 10 folds.</p>
+<p><span class="math inline">\lambda_{1se}</span> was computed by re-running the cross-validation using the <span class="math inline">\lambda_{\min}</span> value and calculating the standard error fo the cross-validation MSE across the 10 folds.</p>
 <div id="868a2822" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -858,7 +872,7 @@ Minimum CV-MSE: 0.28877092999069953</code></pre>
 <pre><code>Standard error: 0.0677654247710475</code></pre>
 </div>
 </div>
-<p>Then the one standard error cutoff value was calculated by adding the standard error to the minimum cross-validation MSE. The largest lambda value within this cutoff was identified as <span class="math inline">\(\lambda_{1se}\)</span>.</p>
+<p>Then the one standard error cutoff value was calculated by adding the standard error to the minimum cross-validation MSE. The largest lambda value within this cutoff was identified as <span class="math inline">\lambda_{1se}</span>.</p>
 <div id="93edf70b" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -876,7 +890,7 @@ Minimum CV-MSE: 0.28877092999069953</code></pre>
 MSE cutoff: 0.35653635476174705</code></pre>
 </div>
 </div>
-<p>Finally, a plot of the cross-validation MSE was created with vertical lines for <span class="math inline">\(\lambda_{\min}\)</span> and <span class="math inline">\(\lambda_{1se}\)</span>. The x-axis used a log scale to visualize the relationship between lambda and cross-validation MSE.</p>
+<p>Finally, a plot of the cross-validation MSE was created with vertical lines for <span class="math inline">\lambda_{\min}</span> and <span class="math inline">\lambda_{1se}</span>. The x-axis used a log scale to visualize the relationship between lambda and cross-validation MSE.</p>
 <div id="c59062df" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -908,11 +922,11 @@ MSE cutoff: 0.35653635476174705</code></pre>
 </div>
 </div>
 </div>
-<p>As <span class="math inline">\(\lambda\)</span> increases, the cross-validation MSE decreases until reaching the minimum at <span class="math inline">\(\lambda_{min}\)</span>. After this point, the cross-validation MSE increases as <span class="math inline">\(\lambda\)</span> continues to increase. This indicates that there is an optimal level of regularization to minimize the cross-validation MSE.</p>
+<p>As <span class="math inline">\lambda</span> increases, the cross-validation MSE decreases until reaching the minimum at <span class="math inline">\lambda_{min}</span>. After this point, the cross-validation MSE increases as <span class="math inline">\lambda</span> continues to increase. This indicates that there is an optimal level of regularization to minimize the cross-validation MSE.</p>
 </section>
 <section id="problem-3" class="level2" data-number="7.5">
 <h2 data-number="7.5" class="anchored" data-anchor-id="problem-3"><span class="header-section-number">7.5</span> Problem 3</h2>
-<p><strong>Plot the ridge coefficient path -<span class="math inline">\(log(\lambda)\)</span> (a previous version omitted the negative sign) on the x-axis, coefficient values on the y-axis. Describe qualitatively what happens to the coefficients as <span class="math inline">\(\lambda\)</span> increases. Does any coefficient reach exactly zero?</strong></p>
+<p><strong>Plot the ridge coefficient path -<span class="math inline">log(\lambda)</span> (a previous version omitted the negative sign) on the x-axis, coefficient values on the y-axis. Describe qualitatively what happens to the coefficients as <span class="math inline">\lambda</span> increases. Does any coefficient reach exactly zero?</strong></p>
 <p>First, the ridge coefficients across the lambda grid were calculated and extracted.</p>
 <div id="61ede30f" class="cell" data-execution_count="11">
 <details class="code-fold">
@@ -980,8 +994,8 @@ MSE cutoff: 0.35653635476174705</code></pre>
 </section>
 <section id="problem-4" class="level2" data-number="7.6">
 <h2 data-number="7.6" class="anchored" data-anchor-id="problem-4"><span class="header-section-number">7.6</span> Problem 4</h2>
-<p><strong>Fit lasso regression (alpha = 1) and select <span class="math inline">\(\lambda\)</span> via 10-fold CV. At <span class="math inline">\(\lambda_{1se}\)</span>, how many gene expression features are retained (non-zero coefficients)? Plot the coefficient path and the CV error curve.</strong></p>
-<p>This problem was solved in a similar manner to problem 2, but using lasso instead of ridge regression. The lasso penalty is defined as follows: <span class="math display">\[
+<p><strong>Fit lasso regression (alpha = 1) and select <span class="math inline">\lambda</span> via 10-fold CV. At <span class="math inline">\lambda_{1se}</span>, how many gene expression features are retained (non-zero coefficients)? Plot the coefficient path and the CV error curve.</strong></p>
+<p>This problem was solved in a similar manner to problem 2, but using lasso instead of ridge regression. The lasso penalty is defined as follows: <span class="math display">
 \hat{\beta}_{\text{lasso}}
 =
 \arg\min_{\beta}
@@ -990,10 +1004,10 @@ MSE cutoff: 0.35653635476174705</code></pre>
 +
 \lambda\sum_{j=1}^{p}|\beta_j|
 \right\}
-\]</span></p>
-<p><span class="math display">\[
+</span></p>
+<p><span class="math display">
 \|\beta\|_1 = \sum_{j=1}^{p}|\beta_j|
-\]</span></p>
+</span></p>
 <p>The lasso penalty shrinks some coefficients to exactly zero, which allows for feature selection.</p>
 <p>The lasso regression was performed using the lasso library from sklearn. Lambda values were defined on a log scale, similar to what was done for problem 2.</p>
 <div id="849b67c3" class="cell" data-execution_count="14">
@@ -1027,7 +1041,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 <span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>    cv_mse_lasso.append(<span class="op">-</span>scores.mean())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Then the minimum cross-validation MSE and corresponding <span class="math inline">\(\lambda_{min}\)</span> were identified.</p>
+<p>Then the minimum cross-validation MSE and corresponding <span class="math inline">\lambda_{min}</span> were identified.</p>
 <div id="92659aa2" class="cell" data-execution_count="16">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1046,7 +1060,7 @@ MSE cutoff: 0.35653635476174705</code></pre>
 Minimum CV-MSE: 0.2075410417878735</code></pre>
 </div>
 </div>
-<p><span class="math inline">\(\lambda_{1se}\)</span> was computed following the same procedure as in problem 2, by re-running the cross-validation using the <span class="math inline">\(\lambda_{\min}\)</span> value and calculating the standard error for the cross-validation MSE across the 10 folds.</p>
+<p><span class="math inline">\lambda_{1se}</span> was computed following the same procedure as in problem 2, by re-running the cross-validation using the <span class="math inline">\lambda_{\min}</span> value and calculating the standard error for the cross-validation MSE across the 10 folds.</p>
 <div id="bb3020b5" class="cell" data-execution_count="17">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1064,7 +1078,7 @@ Minimum CV-MSE: 0.2075410417878735</code></pre>
 <pre><code>Standard error: 0.06331383444979848</code></pre>
 </div>
 </div>
-<p>Then, the one standard error cutoff value was calculated and the largest lambda value within this cutoff was identified as <span class="math inline">\(\lambda_{1se}\)</span>.</p>
+<p>Then, the one standard error cutoff value was calculated and the largest lambda value within this cutoff was identified as <span class="math inline">\lambda_{1se}</span>.</p>
 <div id="e015617c" class="cell" data-execution_count="18">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1082,7 +1096,7 @@ Minimum CV-MSE: 0.2075410417878735</code></pre>
 MSE cutoff: 0.27085487623767196</code></pre>
 </div>
 </div>
-<p>Finally, the lasso model was fit using <span class="math inline">\(\lambda_{1se}\)</span> and the number of retained features were calculated.</p>
+<p>Finally, the lasso model was fit using <span class="math inline">\lambda_{1se}</span> and the number of retained features were calculated.</p>
 <div id="06dd2708" class="cell" data-execution_count="19">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1124,7 +1138,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 <span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>lasso_coefs_path <span class="op">=</span> np.array(lasso_coefs_path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The lasso coefficients were then plotted for visualization. <span class="math inline">\(\lambda_{1se}\)</span> is included on the plot to show where the which features are retained.</p>
+<p>The lasso coefficients were then plotted for visualization. <span class="math inline">\lambda_{1se}</span> is included on the plot to show where the which features are retained.</p>
 <div id="a05cc250" class="cell" data-execution_count="21">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1153,7 +1167,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </div>
 </div>
 </div>
-<p>Finally, the cross-validation MSE results were plotted for visualization, with vertical lines at <span class="math inline">\(\lambda_{min}\)</span> and <span class="math inline">\(\lambda_{1se}\)</span>.</p>
+<p>Finally, the cross-validation MSE results were plotted for visualization, with vertical lines at <span class="math inline">\lambda_{min}</span> and <span class="math inline">\lambda_{1se}</span>.</p>
 <div id="56d092f5" class="cell" data-execution_count="22">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1186,16 +1200,16 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </section>
 <section id="problem-5" class="level2" data-number="7.7">
 <h2 data-number="7.7" class="anchored" data-anchor-id="problem-5"><span class="header-section-number">7.7</span> Problem 5</h2>
-<p><strong>Fit an elastic net with <span class="math inline">\(\alpha\)</span> <span class="math inline">\(\in\)</span> {0.25, 0.5, 0.75}. For each <span class="math inline">\(\alpha\)</span>, record the minimum CV-MSE. Create a small table showing (<span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\lambda_{min}\)</span>, <span class="math inline">\(CV-MSE\)</span>). Which yields the lowest CV-MSE? How does the number of selected features compare to lasso?</strong></p>
-<p>The elastic net blends the ridge and lasso penalties, and the penalty term is defined as follows, with the first term being the lasso penalty and the second term being the ridge penalty. The <span class="math inline">\(\alpha\)</span> parameter controls the balance between the two penalties. If <span class="math inline">\(\alpha\)</span> = 1, the penalty is equivalent to lasso, while if <span class="math inline">\(\alpha\)</span> = 0, the penalty is equivalent to ridge regression. <span class="math display">\[
+<p><strong>Fit an elastic net with <span class="math inline">\alpha</span> <span class="math inline">\in</span> {0.25, 0.5, 0.75}. For each <span class="math inline">\alpha</span>, record the minimum CV-MSE. Create a small table showing (<span class="math inline">\alpha</span>, <span class="math inline">\lambda_{min}</span>, <span class="math inline">CV-MSE</span>). Which yields the lowest CV-MSE? How does the number of selected features compare to lasso?</strong></p>
+<p>The elastic net blends the ridge and lasso penalties, and the penalty term is defined as follows, with the first term being the lasso penalty and the second term being the ridge penalty. The <span class="math inline">\alpha</span> parameter controls the balance between the two penalties. If <span class="math inline">\alpha</span> = 1, the penalty is equivalent to lasso, while if <span class="math inline">\alpha</span> = 0, the penalty is equivalent to ridge regression. <span class="math display">
 \text{Penalty} =
 \lambda \left[
 \alpha \sum_{j=1}^{p} |\beta_j|
 +
 \frac{1-\alpha}{2} \sum_{j=1}^{p} \beta_j^2
 \right]
-\]</span></p>
-<p>First, the elastic net was fit across a grid of <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\lambda\)</span> values.</p>
+</span></p>
+<p>First, the elastic net was fit across a grid of <span class="math inline">\alpha</span> and <span class="math inline">\lambda</span> values.</p>
 <div id="ffeaeeb7" class="cell" data-execution_count="23">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1208,7 +1222,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 <span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>lambdas <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">4</span>, <span class="dv">0</span>, <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Next, the elastic net model was fit for each combination of <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\lambda\)</span>, and the cross-validation MSE was calculated.</p>
+<p>Next, the elastic net model was fit for each combination of <span class="math inline">\alpha</span> and <span class="math inline">\lambda</span>, and the cross-validation MSE was calculated.</p>
 <div id="7de28314" class="cell" data-execution_count="24">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1254,8 +1268,8 @@ MSE cutoff: 0.27085487623767196</code></pre>
   'CV-MSE': np.float64(0.21067202891785636)}]</code></pre>
 </div>
 </div>
-<p>When <span class="math inline">\(\alpha\)</span> = 0.75, it produced the lowest CV-MSE, making it the best of the three elastic net models evaluated.</p>
-<p>Next, the number of features retained was calculated for each <span class="math inline">\(\alpha\)</span> value.</p>
+<p>When <span class="math inline">\alpha</span> = 0.75, it produced the lowest CV-MSE, making it the best of the three elastic net models evaluated.</p>
+<p>Next, the number of features retained was calculated for each <span class="math inline">\alpha</span> value.</p>
 <div id="d4673e80" class="cell" data-execution_count="26">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1319,18 +1333,18 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </div>
 </div>
 </div>
-<p>This result shows that for <span class="math inline">\(\alpha\)</span> = 0.75, 43 features were retained. This is greater than the 27 features retained when using the lasso model. The features retained also decreased as <span class="math inline">\(\alpha\)</span> increased. This makes sense because as <span class="math inline">\(\alpha\)</span> increases, we are trending towards solely using the lasso model.</p>
+<p>This result shows that for <span class="math inline">\alpha</span> = 0.75, 43 features were retained. This is greater than the 27 features retained when using the lasso model. The features retained also decreased as <span class="math inline">\alpha</span> increased. This makes sense because as <span class="math inline">\alpha</span> increases, we are trending towards solely using the lasso model.</p>
 </section>
 <section id="problem-6" class="level2" data-number="7.8">
 <h2 data-number="7.8" class="anchored" data-anchor-id="problem-6"><span class="header-section-number">7.8</span> Problem 6</h2>
-<p><strong>Fit PCR using the pls package (or manual SVD as shown in the chapter). Select the number of components <span class="math inline">\(k\)</span> via cross-validation (use validationplot). Report the optimal <span class="math inline">\(k\)</span>.</strong></p>
+<p><strong>Fit PCR using the pls package (or manual SVD as shown in the chapter). Select the number of components <span class="math inline">k</span> via cross-validation (use validationplot). Report the optimal <span class="math inline">k</span>.</strong></p>
 <section id="part-a." class="level3" data-number="7.8.1">
 <h3 data-number="7.8.1" class="anchored" data-anchor-id="part-a."><span class="header-section-number">7.8.1</span> Part a.</h3>
-<p><strong>Back-transform the PCR fit to obtain the full 4,088-dimensional coefficient vector <span class="math inline">\(\hat{\beta}_{\text{PCR}}\)</span>.</strong></p>
+<p><strong>Back-transform the PCR fit to obtain the full 4,088-dimensional coefficient vector <span class="math inline">\hat{\beta}_{\text{PCR}}</span>.</strong></p>
 </section>
 <section id="part-b." class="level3" data-number="7.8.2">
 <h3 data-number="7.8.2" class="anchored" data-anchor-id="part-b."><span class="header-section-number">7.8.2</span> Part b.</h3>
-<p><strong>Use <span class="math inline">\(\hat{\beta}_{\text{PCR}}\)</span> to generate a prediction for the first observation in the dataset (X[1, ]). Show your R code and the predicted value.</strong></p>
+<p><strong>Use <span class="math inline">\hat{\beta}_{\text{PCR}}</span> to generate a prediction for the first observation in the dataset (X[1, ]). Show your R code and the predicted value.</strong></p>
 </section>
 <section id="part-c." class="level3" data-number="7.8.3">
 <h3 data-number="7.8.3" class="anchored" data-anchor-id="part-c."><span class="header-section-number">7.8.3</span> Part c.</h3>
@@ -1350,11 +1364,11 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </section>
 <section id="stop-doing" class="level3" data-number="7.9.3">
 <h3 data-number="7.9.3" class="anchored" data-anchor-id="stop-doing"><span class="header-section-number">7.9.3</span> Stop Doing</h3>
-<p>The authors are encouraging readers to stop applying a uniform shrinkage to every <span class="math inline">\(\beta\)</span> coefficient when the underlying signal is believed to be sparse. For example, ridge regression tends to shrink all coefficients toward zero, including potentially large, meaningful signals. The selected shrinkage method should also consider both the signal’s behavior near zero and its tail behavior.</p>
+<p>The authors are encouraging readers to stop applying a uniform shrinkage to every <span class="math inline">\beta</span> coefficient when the underlying signal is believed to be sparse. For example, ridge regression tends to shrink all coefficients toward zero, including potentially large, meaningful signals. The selected shrinkage method should also consider both the signal’s behavior near zero and its tail behavior.</p>
 </section>
 <section id="start-doing" class="level3" data-number="7.9.4">
 <h3 data-number="7.9.4" class="anchored" data-anchor-id="start-doing"><span class="header-section-number">7.9.4</span> Start Doing</h3>
-<p>Instead, the authors’ horseshoe estimator approach uses Bayesian statistics and a prior that some underlying signals are sparse. The horseshoe estimator uses a local and global shrinkage structure , combining an overall global parameter with individual local parameters for each coefficient. This allows the method to shrink small, relatively meaningless signall <span class="math inline">\(\beta\)</span> coefficients to zero, while minimizing shrinkage on large <span class="math inline">\(\beta\)</span> coefficients on meaningful signals. The horseshoe prior accomplishes this through its sharp concentration near zero and heavy tails.</p>
+<p>Instead, the authors’ horseshoe estimator approach uses Bayesian statistics and a prior that some underlying signals are sparse. The horseshoe estimator uses a local and global shrinkage structure , combining an overall global parameter with individual local parameters for each coefficient. This allows the method to shrink small, relatively meaningless signall <span class="math inline">\beta</span> coefficients to zero, while minimizing shrinkage on large <span class="math inline">\beta</span> coefficients on meaningful signals. The horseshoe prior accomplishes this through its sharp concentration near zero and heavy tails.</p>
 </section>
 <section id="methods" class="level3" data-number="7.9.5">
 <h3 data-number="7.9.5" class="anchored" data-anchor-id="methods"><span class="header-section-number">7.9.5</span> Methods</h3>
@@ -1364,18 +1378,18 @@ MSE cutoff: 0.27085487623767196</code></pre>
 </section>
 <section id="study-details" class="level3" data-number="7.9.6">
 <h3 data-number="7.9.6" class="anchored" data-anchor-id="study-details"><span class="header-section-number">7.9.6</span> Study Details</h3>
-<p>The horseshoe estimator prior is a probability distribution for the unknown <span class="math inline">\(\beta\)</span> coefficients. Figure 1 shows an illustration of the horseshoe distribution compared to the Cauchy and double-exponential distributions.</p>
+<p>The horseshoe estimator prior is a probability distribution for the unknown <span class="math inline">\beta</span> coefficients. Figure 1 shows an illustration of the horseshoe distribution compared to the Cauchy and double-exponential distributions.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="C:\Users\provi\Provines%20GitHub\Provines-DS-6400\Figures\Horseshoe_Estimator_Fig1.png" class="img-fluid figure-img"></p>
 <figcaption>Figure 1. Graph of the horseshoe prior density, with a sharp peak near zero and heavy tails extending in both directions across the plot.</figcaption>
 </figure>
 </div>
-<p>Near zero, the horseshoe distribution has a very sharp peak, meaning that there is a high probability that most <span class="math inline">\(\beta\)</span> coefficients will be approximately zero. Away from zero, the distribution has a “heavy tail”, meaning that while it does decrease, it does so more slowly than the double-exponential distribution. This means that the horseshoe estimator does not heavily penalize large coefficients. Together, these allow the horseshoe prior to eliminate noise-like coefficients, while maintaining meaningful signals.</p>
-<p>There are two shrinkage parameters for the horseshoe estimator. The global parameter, <span class="math inline">\(\tau\)</span>, controls the shrinkage across all coefficients, while the local parameter, <span class="math inline">\(\lambda_i\)</span>, allows for different amounts of shrinkage to be applied for for individual <span class="math inline">\(\beta\)</span> coefficients.</p>
-<p>In the paper, the <span class="math inline">\(\tau\)</span> and <span class="math inline">\(\lambda_i\)</span> parameters were assigned a half-Cauchy prior, meaning that the horseshoe estimator does not require a fixed <span class="math inline">\(\lambda\)</span> hyperparameter selected through cross validation for shrinkage. This makes the approach robust and highly adaptive.</p>
+<p>Near zero, the horseshoe distribution has a very sharp peak, meaning that there is a high probability that most <span class="math inline">\beta</span> coefficients will be approximately zero. Away from zero, the distribution has a “heavy tail”, meaning that while it does decrease, it does so more slowly than the double-exponential distribution. This means that the horseshoe estimator does not heavily penalize large coefficients. Together, these allow the horseshoe prior to eliminate noise-like coefficients, while maintaining meaningful signals.</p>
+<p>There are two shrinkage parameters for the horseshoe estimator. The global parameter, <span class="math inline">\tau</span>, controls the shrinkage across all coefficients, while the local parameter, <span class="math inline">\lambda_i</span>, allows for different amounts of shrinkage to be applied for for individual <span class="math inline">\beta</span> coefficients.</p>
+<p>In the paper, the <span class="math inline">\tau</span> and <span class="math inline">\lambda_i</span> parameters were assigned a half-Cauchy prior, meaning that the horseshoe estimator does not require a fixed <span class="math inline">\lambda</span> hyperparameter selected through cross validation for shrinkage. This makes the approach robust and highly adaptive.</p>
 <p>The horseshoe approach differs from ridge or lasso regression in how it controls the coefficient shrinkage. Ridge and lasso use a common penalty parameter to control the overall amount of shrinkage, while the horseshoe uses individual local parameters to adapt the amount of shrinkage to each coefficient. This allows the horseshoe to strongly shrink noise-like coefficients while preserving meaningful signals.</p>
-<p>Signals are determined to be either noise-like or meaningful using posterior shrinkage. The horseshoe estimator uses the observed data to update the amount of shrinkage applied to each coefficient through its posterior distribution. Coefficients that appear to be primarily noise receive strong shrinkage, while coefficients that appear to contain meaningful signals receive less shrinkage and are largely preserved. This behavior is controlled by the shrinkage coefficient, <span class="math inline">\(\kappa_i\)</span>, where values near 1 indicate strong shrinkage and values near 0 indicate little shrinkage.</p>
+<p>Signals are determined to be either noise-like or meaningful using posterior shrinkage. The horseshoe estimator uses the observed data to update the amount of shrinkage applied to each coefficient through its posterior distribution. Coefficients that appear to be primarily noise receive strong shrinkage, while coefficients that appear to contain meaningful signals receive less shrinkage and are largely preserved. This behavior is controlled by the shrinkage coefficient, <span class="math inline">\kappa_i</span>, where values near 1 indicate strong shrinkage and values near 0 indicate little shrinkage.</p>
 </section>
 <section id="computation-plan" class="level3" data-number="7.9.7">
 <h3 data-number="7.9.7" class="anchored" data-anchor-id="computation-plan"><span class="header-section-number">7.9.7</span> Computation Plan</h3>
@@ -1404,7 +1418,7 @@ MSE cutoff: 0.27085487623767196</code></pre>
 y shape: (71,)</code></pre>
 </div>
 </div>
-<p>First, the predictors were standardized. This will allow the magnitude of the <span class="math inline">\(\beta\)</span> coefficients to be comparable, making shrinkage easier to interpret. The StandardScaler library was used for stsandardization, scaling each predictor to have a mean of 0 and a standard deviation of 1.</p>
+<p>First, the predictors were standardized. This will allow the magnitude of the <span class="math inline">\beta</span> coefficients to be comparable, making shrinkage easier to interpret. The StandardScaler library was used for stsandardization, scaling each predictor to have a mean of 0 and a standard deviation of 1.</p>
 <div id="3f17dc71" class="cell" data-execution_count="28">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1426,12 +1440,12 @@ Means: [-1.06966470e-15 -1.78261162e-15  4.06560544e-16  1.00232811e-15
 Standard deviations: [1. 1. 1. 1. 1.]</code></pre>
 </div>
 </div>
-<p>The Bayesian prior used in this computation for the <span class="math inline">\(\beta_j\)</span> coefficients is given by the following distribution. This is the same prior was used in the Carvalho, Polson, and Scott (2010) paper. <span class="math display">\[
+<p>The Bayesian prior used in this computation for the <span class="math inline">\beta_j</span> coefficients is given by the following distribution. This is the same prior was used in the Carvalho, Polson, and Scott (2010) paper. <span class="math display">
 \beta_j \mid \lambda_j, \tau \sim N(0, \tau^2\lambda_j^2)
-\]</span></p>
-<p>where: - <span class="math inline">\(\beta_j\)</span> = regression coefficient - <span class="math inline">\(\lambda_j\)</span> = local shrinkage parameter<br>
-- <span class="math inline">\(\tau\)</span> = global shrinkage parameter<br>
-- <span class="math inline">\(\tau \lambda_j\)</span> = conditional standard deviation of <span class="math inline">\(\beta_j\)</span></p>
+</span></p>
+<p>where: - <span class="math inline">\beta_j</span> = regression coefficient - <span class="math inline">\lambda_j</span> = local shrinkage parameter<br>
+- <span class="math inline">\tau</span> = global shrinkage parameter<br>
+- <span class="math inline">\tau \lambda_j</span> = conditional standard deviation of <span class="math inline">\beta_j</span></p>
 <p>The predictor matrix, y, was then inspected to determine values for the mean and standard deviation the data.</p>
 <div id="0682d622" class="cell" data-execution_count="29">
 <details class="code-fold">
@@ -1448,16 +1462,16 @@ Minimum: -9.96578428466209
 Maximum: -5.67300253543424</code></pre>
 </div>
 </div>
-<p>Based on these results, a mean of -7.16 and a standard deviation of 1 were chosen for the <span class="math inline">\(\beta_o\)</span> (intercept) prior. This is given by the following expression. <span class="math display">\[
+<p>Based on these results, a mean of -7.16 and a standard deviation of 1 were chosen for the <span class="math inline">\beta_o</span> (intercept) prior. This is given by the following expression. <span class="math display">
 \beta_0 \sim N(-7.16, 1^2)
-\]</span></p>
-<p>The standard deviation, <span class="math inline">\(\sigma\)</span>, describes the remaining variability in the targets that the regression model does not explain. The <span class="math inline">\(\sigma\)</span> prior was assumed to have a half-normal distribution, with only positive numbers. It is described in the following expression. <span class="math display">\[
+</span></p>
+<p>The standard deviation, <span class="math inline">\sigma</span>, describes the remaining variability in the targets that the regression model does not explain. The <span class="math inline">\sigma</span> prior was assumed to have a half-normal distribution, with only positive numbers. It is described in the following expression. <span class="math display">
 \sigma \sim N^+(0, 1)
-\]</span></p>
-<p>Next, a prior for the global shrinkage parameter, <span class="math inline">\(\tau\)</span> was determined. The <span class="math inline">\(\tau\)</span> factor controls the overall shrinkage of the predictor coefficients. Smaller <span class="math inline">\(\tau\)</span> values provide stronger shrinkage toward zero, while larger <span class="math inline">\(\tau\)</span> values provide weaker shrinkage, allowing more coefficients to move away from zero. A half-Cauchy prior was assigned for <span class="math inline">\(\tau\)</span>, described in the following expression. The standard deviation was first assumed to be 1, but was then iterated based on the results. <span class="math display">\[
+</span></p>
+<p>Next, a prior for the global shrinkage parameter, <span class="math inline">\tau</span> was determined. The <span class="math inline">\tau</span> factor controls the overall shrinkage of the predictor coefficients. Smaller <span class="math inline">\tau</span> values provide stronger shrinkage toward zero, while larger <span class="math inline">\tau</span> values provide weaker shrinkage, allowing more coefficients to move away from zero. A half-Cauchy prior was assigned for <span class="math inline">\tau</span>, described in the following expression. The standard deviation was first assumed to be 1, but was then iterated based on the results. <span class="math display">
 \tau \sim N^+(0, 1)
-\]</span></p>
-<p>A summary of all the priors is provided below. <span class="math display">\[
+</span></p>
+<p>A summary of all the priors is provided below. <span class="math display">
 \begin{aligned}
 \text{Intercept:}\quad
 &amp;\beta_0 \sim N(-7.16, 1^2)\\[6pt]
@@ -1471,21 +1485,21 @@ Maximum: -5.67300253543424</code></pre>
 \text{Residual standard deviation:}\quad
 &amp;\sigma \sim N^+(0,1)
 \end{aligned}
-\]</span></p>
+</span></p>
 <p>For the computation, the PyMC library of python was selected for implementing the Bayesian horseshoe estimator model. The priors were defined in the model.</p>
-<p>The equation for the conditional mean as shown in the following was also implemented to calculate the expected response for each observation. <span class="math display">\[
+<p>The equation for the conditional mean as shown in the following was also implemented to calculate the expected response for each observation. <span class="math display">
 \hat{y}_i = \beta_0 + \sum_{j=1}^{4088} x_{ij}^{*}\beta_j
-\]</span></p>
-<p>where: - <span class="math inline">\(\hat{y}_i\)</span> = conditional mean for observation i<br>
-- <span class="math inline">\(\beta_0\)</span> = intercept<br>
-- <span class="math inline">\(x^*_{ij}\)</span> = standardized value of predictor j for observation i<br>
-- <span class="math inline">\(\beta_j\)</span> = regression coefficient for predictor j</p>
-<p>The likelihood was also defined by the following expression. <span class="math display">\[
+</span></p>
+<p>where: - <span class="math inline">\hat{y}_i</span> = conditional mean for observation i<br>
+- <span class="math inline">\beta_0</span> = intercept<br>
+- <span class="math inline">x^*_{ij}</span> = standardized value of predictor j for observation i<br>
+- <span class="math inline">\beta_j</span> = regression coefficient for predictor j</p>
+<p>The likelihood was also defined by the following expression. <span class="math display">
 y_i \sim N(\hat{y}_i,\sigma^2)
-\]</span></p>
+</span></p>
 <p>where: - $_i = conditional mean of the distribution for observation i<br>
-- <span class="math inline">\(\sigma\)</span> = residual standard deviation<br>
-- <span class="math inline">\(y_i\)</span> = observed response for observation i</p>
+- <span class="math inline">\sigma</span> = residual standard deviation<br>
+- <span class="math inline">y_i</span> = observed response for observation i</p>
 <div id="c626c606" class="cell" data-execution_count="30">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1539,13 +1553,13 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 [-6.35263484e+04 -7.19267602e+00  7.15095336e+04]</code></pre>
 </div>
 </div>
-<p>Initially, the prior predictions ranged from approximately -58,000 to 51,000, with a mean of 1.35. This means the <span class="math inline">\(\beta\)</span> values were too large. Therefore the scale of <span class="math inline">\(\tau\)</span> (global shrinkage) needed to be decreased (smaller <span class="math inline">\(\tau\)</span> means more shrinkage). It was decreased using the following equation developed for high dimensional horseshoe regression. <span class="math display">\[
+<p>Initially, the prior predictions ranged from approximately -58,000 to 51,000, with a mean of 1.35. This means the <span class="math inline">\beta</span> values were too large. Therefore the scale of <span class="math inline">\tau</span> (global shrinkage) needed to be decreased (smaller <span class="math inline">\tau</span> means more shrinkage). It was decreased using the following equation developed for high dimensional horseshoe regression. <span class="math display">
 \tau_0 =
 \frac{p_0}{p-p_0}
 \frac{\sigma}{\sqrt{n}}
-\]</span></p>
-<p>where: <span class="math inline">\(p_O\)</span> = expected number of meaningful predictors <span class="math inline">\(p\)</span> = total number of predictors (4,088) <span class="math inline">\(\sigma\)</span> = residual standard deviation <span class="math inline">\(n\)</span> = number of observations (71)</p>
-<p>It was assumed that there was <span class="math inline">\(p_O\)</span> = 25 meaningful genes in the riboflavin dataset. The model was redefined using these parameters.</p>
+</span></p>
+<p>where: <span class="math inline">p_O</span> = expected number of meaningful predictors <span class="math inline">p</span> = total number of predictors (4,088) <span class="math inline">\sigma</span> = residual standard deviation <span class="math inline">n</span> = number of observations (71)</p>
+<p>It was assumed that there was <span class="math inline">p_O</span> = 25 meaningful genes in the riboflavin dataset. The model was redefined using these parameters.</p>
 <div id="3ffca157" class="cell" data-execution_count="32">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1603,7 +1617,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 [-39.09654145  -7.03696613  26.69789917]</code></pre>
 </div>
 </div>
-<p>The updated model prior predictions ranged from -39.1 to 26.7, with a mean of -7.04. The updated <span class="math inline">\(\tau\)</span> produced a substantial improvement, with the mean of the prior predictions closely resembling the observed mean (-7.16). Even so, the heavy tails of the half-Cauchy distribution allowed some large <span class="math inline">\(\beta\)</span> values near the ends of the prior predictions.</p>
+<p>The updated model prior predictions ranged from -39.1 to 26.7, with a mean of -7.04. The updated <span class="math inline">\tau</span> produced a substantial improvement, with the mean of the prior predictions closely resembling the observed mean (-7.16). Even so, the heavy tails of the half-Cauchy distribution allowed some large <span class="math inline">\beta</span> values near the ends of the prior predictions.</p>
 <p>Next, a plot was generated to compare the distributions of the observations vs.&nbsp;the prior predictions using the model.</p>
 <div id="0ac137eb" class="cell" data-execution_count="34">
 <details class="code-fold">
@@ -1640,7 +1654,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </div>
 </div>
 <p>As shown in the figure, the prior predictions follow a similar distribution shape as the observations, but the heavier tails allow for more prior predictions to occur on the ends of the dataset. This shows that the prior used to generate the model are plausible.</p>
-<p>Then, posterior sampling was conducted. This step introduces the observations with the priors, and the horseshoe estimator learns which <span class="math inline">\(\beta\)</span> coefficients are meaningful and which should receive strong shrinkage.</p>
+<p>Then, posterior sampling was conducted. This step introduces the observations with the priors, and the horseshoe estimator learns which <span class="math inline">\beta</span> coefficients are meaningful and which should receive strong shrinkage.</p>
 <div id="084e6d68" class="cell" data-execution_count="35">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1667,7 +1681,7 @@ y_i \sim N(\hat{y}_i,\sigma^2)
 </details>
 </div>
 <p>TEXT ABOUT RESULTS</p>
-<p>Then the <span class="math inline">\(\beta\)</span> coefficients were used to develop posterior mean predictions.</p>
+<p>Then the <span class="math inline">\beta</span> coefficients were used to develop posterior mean predictions.</p>
 <div id="ec01c02b" class="cell" data-execution_count="37">
 <details class="code-fold">
 <summary>Show the code</summary>
