@@ -1,0 +1,1070 @@
+---
+title: 'Final Exam'
+
+---
+
+## Python Library Calls  
+```{python}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# define random number
+rng = np.random.default_rng(6)
+
+# define number of simulations
+n_sims = 500
+```
+
+## Simulation 1
+
+### Data Generation
+
+The data generation model is a standard linear regression model with 3 categorical variables, $X_1$, $X_2$, and $X_3$. The dataset has N=200 observations.
+
+| Variable | Levels |
+|:---------|-------:|
+| $X_1$  | 3      |
+| $X_2$  | 10     |
+| $X_3$  | 20     |
+
+$$
+Y_i = 0.5 I_{(X_2\in\{1\})} + 
+1.0 I_{(X_2\in\{2,3\})} + 
+1.75 I_{(X_2\in\{4,5,6\})} + 
+2.75 I_{(X_2\in\{7,8,9,10\})} + 
+\epsilon_i
+$$
+
+where:
+$$
+\epsilon_i \sim N(0,1)
+$$
+
+From the data generation model, it is clear that only $X_2$ has an effect on the response, $Y$. $X_1$ and $X_3$ have no effect.
+
+A function was developed to generate the data based on the data generation model.
+```{python}
+def generate_data_sim1(n=200):
+    
+    # 1. generate categorical predictors
+    # X1 predictor
+    X1_categories = np.arange(1,4)
+    X1_weights = np.full(len(X1_categories), 1/len(X1_categories))  # assumes all categories have equal probability weights
+    X1_data = rng.choice(X1_categories, size=n, p=X1_weights)
+
+    # X2 predictor
+    X2_categories = np.arange(1,11)
+    X2_weights = np.full(len(X2_categories), 1/len(X2_categories))  # assumes all categories have equal probability weights
+    X2_data = rng.choice(X2_categories, size=n, p=X2_weights)
+
+    # X3 predictor
+    X3_categories = np.arange(1,21)
+    X3_weights = np.full(len(X3_categories), 1/len(X3_categories))  # assumes all categories have equal probability weights
+    X3_data = rng.choice(X3_categories, size=n, p=X3_weights)
+
+    # 2. calculate expected response, mu
+    # define effect on mu based on X2 
+    mu_conditions = [
+        X2_data == 1, 
+        (X2_data >= 2) & (X2_data <= 3), 
+        (X2_data >= 4) & (X2_data <= 6), 
+        (X2_data >= 7) & (X2_data <= 10)]
+
+    mu_effects = [
+        0.5, 
+        1.0, 
+        1.75, 
+        2.75]
+
+    mu = np.select(mu_conditions, mu_effects)
+
+    # generate random error
+    epsilon = rng.normal(loc=0, scale=1, size=n)
+
+    # calculate Y
+    Y = mu + epsilon
+
+    # convert to dataframe
+    data = pd.DataFrame({
+        'X1': X1_data,
+        'X2': X2_data,
+        'X3': X3_data,
+        'Y': Y})
+
+    return data
+
+df = generate_data_sim1(n=200)
+```
+
+Additional inspections were performed to ensure the data generation process was correct. First, descriptive statistics were inspected to confirm the number of observations and the range of values for each predictor.
+```{python}
+df.describe()
+```
+
+Then the mean of the response $Y$ was inspected for different values of $X2$ to evaluate that the means reasonably resembled the appropriate coefficient values in the data generation process, accounting for error.
+```{python}
+df.groupby('X2')['Y'].mean()
+```
+
+The results of the inspection were satisfactory, so the data generation process was considered complete.
+
+### Parameterization of the Design Matrix
+
+Four different parameterziation techniques were considered for this simulation: cell means, reference cell, unweighted average deviation, and weighted average deviation. Reference cell parameterization was selected due to its ease of interpretability. The last level within each category ($X_1=3$, $X_2=10$, $X_3=20$) was used as the reference, and each remaining level was coded with a 0 or 1 indicator. Each $\beta$ coefficient is therefore the difference in expected response between that level and the reference level in that category. The intercept is the expected response when all predictors are at their reference levels.
+
+In contrast, the average deviation parameterizations express each coefficient as a deviation from an average of the levels. Therefore, a value of zero means it is equal to the average level instead of indicating it is equal to another specific level. A similar statement can be made about the weighted average deviation parameterization, except that the weighted average is used. For cell means parameterization, coefficients are the level means themselves. A value of zero would mean a level has an expected response of zero. Then differences between levels are not shown directly and must be computed.
+
+Based on the reference cell parameterization, two dummy predictors were used for $X_1$, 9 dummy predictors for $X_2$, and 19 dummy predictors for $X_3$. Including the one intercept column, the design matrix for the dataset had dimensions of 200 x 31. 
+
+The conditional expectation expression for the model was therefore:
+$$
+E[Y\mid X_1,X_2,X_3] =\beta_0
++\sum_{j=1}^{2}\beta_{1j}I(X_1=j)\\
++\sum_{j=1}^{9}\beta_{2j}I(X_2=j)\\
++\sum_{j=1}^{19}\beta_{3j}I(X_3=j)
+$$
+
+The last level of each category was used as the reference level ($X_1=3$, $X_2=10$, $X_3=20$), so $\beta_0$ represents the mean response when all three categories are at their reference levels. Each $\beta_{fj}$ is the difference in mean response between level $j$ and the reference level of $X_f$, holding the other predictors fixed.
+
+An expanded design matrix, shown in matrix multiplication form, is also shown below:
+$$
+\begin{bmatrix}
+1 & I(X_1=1) & I(X_1=2) & \cdots & I(X_2=1) & \cdots & I(X_2=9) & \cdots & I(X_3=19)\\
+1 & I(X_1=1) & I(X_1=2) & \cdots & I(X_2=1) & \cdots & I(X_2=9) & \cdots & I(X_3=19)\\
+\vdots & \vdots & \vdots & \ddots & \vdots & \ddots & \vdots & \ddots & \vdots\\
+1 & I(X_1=1) & I(X_1=2) & \cdots & I(X_2=1) & \cdots & I(X_2=9) & \cdots & I(X_3=19)
+\end{bmatrix}
+\begin{bmatrix}
+\beta_0\\
+\beta_{1,1}\\
+\beta_{1,2}\\
+\vdots\\
+\beta_{2,1}\\
+\vdots\\
+\beta_{2,9}\\
+\vdots\\
+\beta_{3,19}
+\end{bmatrix}
+=
+\begin{bmatrix}
+\mu_1\\
+\mu_2\\
+\vdots\\
+\mu_{200}
+\end{bmatrix}
+$$
+
+Using this framework, the X and Y matrices were then developed in python. The reference cell parameterization was implemented with the OneHotEncoder library from sklearn. The full set of levels was specified for each category, and then the last level of each category was dropped to serve as the reference.
+```{python}
+from sklearn.preprocessing import OneHotEncoder
+
+# levels and reference (last) level for each predictor
+levels = [np.arange(1, 4), np.arange(1, 11), np.arange(1, 21)]
+reference = [3, 10, 20]
+
+encoder = OneHotEncoder(categories=levels, drop=reference, sparse_output=False)
+
+def create_design_matrix(df):
+
+    # dummy-code X1, X2, X3 with the last level of each as the reference
+    X_array = encoder.fit_transform(df[['X1', 'X2', 'X3']])
+    X = pd.DataFrame(X_array, columns=encoder.get_feature_names_out(['X1', 'X2', 'X3']))
+
+    # define Y response
+    Y = df['Y']
+
+    return X, Y
+
+X, Y = create_design_matrix(df)
+
+# verify dimensions
+print(f'X dimensions: {X.shape}')
+print(f'Y dimensions: {Y.shape}')
+```
+
+### Regularization Techniques
+
+#### Ordinary Lasso
+
+The objective function for the ordinary lasso regularization can be written as follows:   
+$$
+\hat{\beta}_{lasso} = \underset{\beta}{\operatorname{arg\,min}}
+\left\{\|Y-X\beta\|_2^2 + \lambda\|\beta\|_1\right\}
+$$
+
+where:   
+- $\beta$ = coefficient vector   
+- $Y$ = response vector   
+- $X$ = design matrix   
+- $\lambda$ = regularization parameter
+
+The second term in the objective function represents the $L_1$ penalty term associated with lasso regularization. This penalty encourages $\beta$ coefficient estimates to shrink toward zero, with some coefficients becoming exactly zero.
+
+The lasso regression was performed using the Lasso sklearn library. The parameters of the lasso regression were defined as follows. K-fold cross-validation, using 10 folds, was used to determine the optimal penalty term, $\lambda$. Cross validation was performed using the Kfold and cross_val_score libraries. $\lambda$ values were defined on a logarithmic scale, with 30 different values being logarithmically distributed within the scale.
+
+Predictors were standardized using the StandardScaler library from sklearn. This scales the predictors to have a mean of 0 and standard deviation of 1. 
+```{python}
+from sklearn.linear_model import Lasso
+from sklearn.pipeline import make_pipeline
+from sklearn.model_selection import KFold, cross_val_score
+from sklearn.preprocessing import StandardScaler
+
+# set up 10-fold cross-validation
+cv = KFold(n_splits=10, shuffle=True, random_state=6)
+
+# define lambda values to evaluate
+lambdas = np.logspace(-3, 0, 30)
+```
+
+Ordinary lasso regression was performed across the $\lambda$ grid and the cross-validation mean squared error (MSE) was calculated for each fold. The MSE results were used to identify $\lambda_{min}$. Additionally, a value for $\lambda_{1se}$ was also calculated. This value was determined by finding the largest $\lambda$ value whose cross-validation MSE was within one standard error of the minimum MSE. The $\lambda_{1se}$ is useful because it can impose a stronger penalty than $\lambda_{min}$, and can therefore produce a sparser model while still maintaining predictive performance.
+```{python}
+def run_lasso_cv(X, Y, lambdas, cv):
+
+    # initialize lists
+    cv_mse_lasso = []
+    cv_fold_mse_lasso = []
+
+    # evaluate each lambda value
+    for lam in lambdas:
+        model = make_pipeline(StandardScaler(), Lasso(alpha=lam, max_iter=10000))
+        scores = cross_val_score(model, X, Y, cv=cv, scoring="neg_mean_squared_error")
+        cv_mse_lasso.append(-scores.mean())
+        cv_fold_mse_lasso.append(-scores)
+
+    cv_mse_lasso = np.array(cv_mse_lasso)
+
+    # index of minimum CV-MSE
+    idx_min = np.argmin(cv_mse_lasso)
+
+    # standard error of CV-MSE across folds at the minimum
+    fold_mse_min = cv_fold_mse_lasso[idx_min]
+    se_min = np.std(fold_mse_min, ddof=1) / np.sqrt(len(fold_mse_min))
+
+    # largest lambda (last index on an ascending grid) within one SE of the minimum
+    idx_1se = np.where(cv_mse_lasso <= cv_mse_lasso[idx_min] + se_min)[0][-1]
+
+    return idx_min, idx_1se, cv_mse_lasso
+
+idx_min, idx_1se, mse_values = run_lasso_cv(X, Y, lambdas, cv)
+
+lambda_min = lambdas[idx_min]
+lambda_1se = lambdas[idx_1se]
+```
+
+The cross-validation MSE results were plotted against the $\lambda$ values to visualize the MSE values at $\lambda_{min}$ and $\lambda_{1se}$. 
+```{python}
+plt.figure(figsize=(6, 5))
+plt.plot(lambdas, mse_values, marker='o')
+
+# plot minimum-MSE lambda
+plt.axvline(lambda_min, color='red', linestyle='--', label='Lambda min')
+
+# plot 1-SE lambda
+plt.axvline(lambda_1se, color='green', linestyle='--', label='Lambda 1-SE')
+
+plt.xscale('log')
+plt.xlabel('Lambda')
+plt.ylabel('Cross-validation MSE')
+plt.title('Lasso: 10-fold Cross-validation')
+plt.legend()
+plt.show()
+```
+
+Next, the coefficient paths across the entire $\lambda$ grid were plotted to visualize the coefficient values for the levels. This allowed a visual comparison of the number of non-zero coefficients for the model using the $\lambda_{min}$ vs. $\lambda_{1se}$.
+```{python}
+from matplotlib.lines import Line2D
+
+# initialize list to store coefficients
+coef_path = []
+
+# fit lasso across the lambda grid
+for lam in lambdas:
+    model = make_pipeline(StandardScaler(), Lasso(alpha=lam, max_iter=10000))
+    model.fit(X, Y)
+
+    coef_path.append(model.named_steps['lasso'].coef_)
+
+coef_path = np.array(coef_path)
+
+# calculate -log(lambda) and sort for plotting
+x_path = -np.log(lambdas)
+order = np.argsort(x_path)
+
+# plot of coefficient path across lambda grid
+plt.figure(figsize=(6, 5))
+
+# plot coefficient paths using different colors for each predictor category
+for j, col in enumerate(X.columns):
+
+    if col.startswith('X1'):
+        color = 'blue'
+    elif col.startswith('X2'):
+        color = 'red'
+    elif col.startswith('X3'):
+        color = 'green'
+
+    plt.plot(x_path[order], coef_path[order, j], color=color)
+
+# plot lambda_min and lambda_1se
+plt.axvline(-np.log(lambda_min), color='black', linestyle='--')
+plt.axvline(-np.log(lambda_1se), color='black', linestyle='-')
+
+# legend: predictor colors plus lambda lines
+legend_items = [
+    Line2D([0], [0], color='blue', label='X1'),
+    Line2D([0], [0], color='red', label='X2'),
+    Line2D([0], [0], color='green', label='X3'),
+    Line2D([0], [0], color='black', linestyle='--', label='Lambda min'),
+    Line2D([0], [0], color='black', linestyle='-', label='Lambda 1-SE')]
+
+plt.legend(handles=legend_items)
+plt.xlabel('-Log(Lambda)')
+plt.ylabel('Standardized coefficients')
+plt.title('Lasso Coefficient Paths')
+plt.show()
+```
+
+A comparison table was then constructed to compare the performance of the $\lambda_{min}$ model vs. the $\lambda_{1se}$ model. The comparison included the CV-MSE and the number of non-zero coefficients for the X1, X2, and X3 predictor categories.
+```{python}
+# retrieve CV-MSE at lambda_min and lambda_1se
+min_mse = mse_values[idx_min]
+mse_1se = mse_values[idx_1se]
+
+# fit lasso using lambda_min
+model_min = make_pipeline(StandardScaler(), Lasso(alpha=lambda_min, max_iter=10000))
+model_min.fit(X, Y)
+
+# fit lasso using lambda_1se
+model_1se = make_pipeline(StandardScaler(), Lasso(alpha=lambda_1se, max_iter=10000))
+model_1se.fit(X, Y)
+
+# extract coefficients for both models
+coef_min = model_min.named_steps['lasso'].coef_
+coef_1se = model_1se.named_steps['lasso'].coef_
+
+# identify predictor groups
+X1_cols = X.columns.str.startswith('X1')
+X2_cols = X.columns.str.startswith('X2')
+X3_cols = X.columns.str.startswith('X3')
+
+# count number of non-zero predictors
+X1_min = np.count_nonzero(coef_min[X1_cols])
+X2_min = np.count_nonzero(coef_min[X2_cols])
+X3_min = np.count_nonzero(coef_min[X3_cols])
+
+X1_1se = np.count_nonzero(coef_1se[X1_cols])
+X2_1se = np.count_nonzero(coef_1se[X2_cols])
+X3_1se = np.count_nonzero(coef_1se[X3_cols])
+
+# develop table comparison
+comparison = pd.DataFrame({
+    'Model': ['Lambda min', 'Lambda 1-SE'],
+    'CV-MSE': [min_mse, mse_1se],
+    'X1 Nonzero': [X1_min, X1_1se],
+    'X2 Nonzero': [X2_min, X2_1se],
+    'X3 Nonzero': [X3_min, X3_1se]})
+
+comparison
+```
+
+Based on the results of the table, the $\lambda_{min}$ and $\lambda_{1se}$ models performed similarly, with both models having similar CV-MSE and non-zero predictors for the X1 and X2 predictor categories. However, using $\lambda_{1se}$ produced a sparser model with fewer non-zero coefficients in the X3 predictor category. A sparser model was expected with the $\beta_{1se}$ model since $\lambda_{1se}$ > $\lambda_{min}$.
+
+A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of ordinary lasso regularization. 
+```{python}
+# COMMENTED OUT AFTER RUNNING
+
+# # initialize list to store simulation results
+# simulation_results = []
+# lasso_coefs = []
+
+# # run 500 simulations
+# for i in range(n_sims):
+
+#     # 1. Generate simulated dataset
+#     df_sim = generate_data_sim1()
+
+#     # 2. Create design matrix
+#     X_sim, Y_sim = create_design_matrix(df_sim)
+
+#     # 3. Run lasso cross-validation
+#     idx_min, idx_1se, mse_values = run_lasso_cv(X_sim, Y_sim, lambdas, cv)
+#     lambda_1se = lambdas[idx_1se]
+
+#     # 4. Fit lasso using lambda_1se
+#     model_1se = make_pipeline(StandardScaler(), Lasso(alpha=lambda_1se, max_iter=10000))
+#     model_1se.fit(X_sim, Y_sim)
+
+#     # extract scaler and lasso model
+#     scaler = model_1se.named_steps['standardscaler']
+#     lasso = model_1se.named_steps['lasso']
+
+#     # convert coefficients to original scale
+#     coef_raw = lasso.coef_ / scaler.scale_
+
+#     # calculate intercept at reference levels
+#     intercept = lasso.intercept_ - np.dot(coef_raw, scaler.mean_)
+
+#     # 5. Extract and record results
+#     coef_1se = model_1se.named_steps['lasso'].coef_
+#     lasso_coefs.append(coef_1se / model_1se.named_steps['standardscaler'].scale_)
+
+#     # identify predictor groups
+#     X1_cols = X_sim.columns.str.startswith('X1')
+#     X2_cols = X_sim.columns.str.startswith('X2')
+#     X3_cols = X_sim.columns.str.startswith('X3')
+
+#     # count non-zero coefficients for lambda_1se model
+#     X1_1se = np.count_nonzero(coef_1se[X1_cols])
+#     X2_1se = np.count_nonzero(coef_1se[X2_cols])
+#     X3_1se = np.count_nonzero(coef_1se[X3_cols])
+
+#     # append results from current simulation
+#     simulation_results.append({
+#         'Simulation': i + 1,
+#         'Lambda_1se': lambda_1se,
+#         'CV_MSE': mse_values[idx_1se],
+#         'Intercept': intercept,
+#         'X1_Nonzero': X1_1se,
+#         'X2_Nonzero': X2_1se,
+#         'X3_Nonzero': X3_1se,
+#         'X1_Selected': X1_1se > 0,
+#         'X2_Selected': X2_1se > 0,
+#         'X3_Selected': X3_1se > 0})
+
+# sim500_lasso_df = pd.DataFrame(simulation_results)
+
+# # save results to a csv file
+# sim500_lasso_df.to_csv('sim500_lasso.csv', index=False)
+
+# # save coefficients (one row per simulation, one column per design matrix column)
+# pd.DataFrame(lasso_coefs, columns=X_sim.columns).to_csv('sim500_lasso_coefs.csv', index=False)
+```
+
+The results of the 500 simulations were saved to a csv file, and the first 10 rows of the results are shown below. The simulation results will be analyzed together with the results of the group lasso and fusion simulations in a future section.
+```{python}
+sim500_lasso_df = pd.read_csv('sim500_lasso.csv')
+sim500_lasso_df.head(10)
+```
+
+#### Group Lasso
+
+The objective function for the group lasso regularization can be written as follows:
+$$
+\hat{\beta}_{glasso} =
+\underset{\beta}{\operatorname{argmin}}
+\left\{
+\|Y-X\beta\|_2^2 +
+\lambda \sum_{g=1}^{G} \sqrt{p_g}\|\beta_g\|_2
+\right\}
+$$
+
+where:   
+- $\beta$ = coefficient vector, partitioned into $G$ groups   
+- $Y$ = response vector   
+- $X$ = design matrix   
+- $G$ = number of coefficient groups   
+- $p_g$ = number of coefficients in group $g$   
+- $\|\beta_g\|_2$ = Euclidean ($L_2$) norm of the coefficients in group $g$   
+- $\lambda$ = regularization parameter   
+
+The second term in the objective function is the group lasso penalty. Because the $L_2$ norm is not squared, the penalty shrinks the $\beta$ coefficients of a group toward zero together. All of the $\beta$ coefficients of the group are either nonzero or set exactly to zero. As a result, the group lasso can select or eliminate entire groups of coefficients, rather than selecting indvidiual coefficients independently within a group.The weight $\sqrt{p_g}$ accounts for group size to prevent larger groups from being unfairly penalized more heavily due to having more coefficients.
+
+In this simulation, each category forms one group. Using the reference cell parameterization, the groups contain $p_1=2$, $p_2=9$, and $p_3=19$ coefficients.
+
+Group lasso was implemented using GroupLasso from the group_lasso library. Each category formed one group (2, 9, and 19 columns for $X_1$, $X_2$, and $X_3$, respectively), and the group penalty was incorporated. Similar to ordinary lasso, all predictors were standardized using StandardScaler. 
+```{python}
+from group_lasso import GroupLasso
+
+groups = np.array([1]*2 + [2]*9 + [3]*19)
+
+def make_gl_pipeline(lam):
+
+    return make_pipeline(StandardScaler(),
+        GroupLasso(groups=groups, group_reg=lam, l1_reg=0, scale_reg="group_size",
+                   n_iter=1000, tol=1e-3, supress_warning=True, random_state=6))
+```
+
+Tuning followed the same approach as the ordinary lasso, 10-fold cross-validation was used to select $\lambda$, and both $\lambda_{min}$ and $\lambda_{1se}$ were calculated. The same lambda grid used for the ordinary lasso was also used for the group lasso. 
+```{python}
+lambdas_g = np.logspace(-3, 0, 30)
+
+def run_group_lasso_cv(X, Y, lambdas, cv):
+
+    cv_mse = []
+    cv_fold_mse = []
+
+    for lam in lambdas:
+        scores = cross_val_score(make_gl_pipeline(lam), X, Y, cv=cv, scoring="neg_mean_squared_error")
+        cv_mse.append(-scores.mean())
+        cv_fold_mse.append(-scores)
+
+    cv_mse = np.array(cv_mse)
+    idx_min = np.argmin(cv_mse)
+
+    fold_mse_min = cv_fold_mse[idx_min]
+    se_min = np.std(fold_mse_min, ddof=1) / np.sqrt(len(fold_mse_min))
+
+    # largest lambda (last index on an ascending grid) within one SE of the minimum
+    idx_1se = np.where(cv_mse <= cv_mse[idx_min] + se_min)[0][-1]
+
+    return idx_min, idx_1se, cv_mse
+
+idx_min, idx_1se, mse_values_g = run_group_lasso_cv(X, Y, lambdas_g, cv)
+
+# fit at lambda_1se and extract results
+model_g = make_gl_pipeline(lambdas_g[idx_1se]).fit(X, Y)
+coef_g = model_g.named_steps['grouplasso'].coef_.ravel()
+```
+
+A summary table was constructed for the group lasso model fit using $\lambda_{1se}$. The table included the selected $\lambda$, the CV-MSE, and the number of non-zero coefficients for the $X_1$, $X_2$, and $X_3$ categories. Coefficients with an absolute value less than $10^{-6}$ were treated as zero to account for the tolerance of the iterative solver.
+```{python}
+# fit group lasso at lambda_1se
+lambda_1se_g = lambdas_g[idx_1se]
+
+model_1se_g = make_gl_pipeline(lambda_1se_g).fit(X, Y)
+coef_1se_g = model_1se_g.named_steps['grouplasso'].coef_.ravel()
+
+# count nonzero coefficients by predictor (tolerance for iterative solver)
+nz_1se = [int(np.sum(np.abs(coef_1se_g[groups == g]) > 1e-6)) for g in (1, 2, 3)]
+
+comparison_g = pd.DataFrame({
+    'Model': ['Lambda 1-SE'],
+    'Lambda': [lambda_1se_g],
+    'CV-MSE': [mse_values_g[idx_1se]],
+    'X1 Nonzero': [nz_1se[0]],
+    'X2 Nonzero': [nz_1se[1]],
+    'X3 Nonzero': [nz_1se[2]]})
+
+comparison_g
+```
+
+Based on the results of the table, the group lasso model using $\lambda_{1se}$ kept all 9 non-reference coefficients for the $X_2$ category and set all 19 coefficients for the $X_3$ category to zero. Both of these results were as expected. However, the model kept the 2 coefficients for the $X_1$ category (they were nonzero), so $X_1$ was incorrectly selected. This result reflects the nature of the group lasso penalty: the coefficients within a category were either all set to zero together ($X_3$) or retained together ($X_1$ and $X_2$). 
+
+Next, plots were developed for the group lasso cross-validation MSE curve and the coefficient paths across the $\lambda$ grid. This was used to visualize the the number of nonzero $\beta$ coefficients and to see how the coefficients within each predictor category went to zero together or stayed nonzero.
+```{python}
+from matplotlib.lines import Line2D
+
+# lambda values from the CV indices
+lambda_min_g = lambdas_g[idx_min]
+lambda_1se_g = lambdas_g[idx_1se]
+
+# cross-validation curve
+plt.figure(figsize=(6, 5))
+plt.plot(lambdas_g, mse_values_g, marker='o', markersize=3)
+plt.axvline(lambda_min_g, color='red', linestyle='--', label='Lambda min')
+plt.axvline(lambda_1se_g, color='green', linestyle='--', label='Lambda 1-SE')
+plt.xscale('log')
+plt.xlabel('Lambda')
+plt.ylabel('Cross-validation MSE')
+plt.title('Group Lasso: 10-fold Cross-validation')
+plt.legend()
+plt.show()
+
+# coefficient paths
+coef_path_g = np.array([
+    make_gl_pipeline(lam).fit(X, Y).named_steps['grouplasso'].coef_.ravel()
+    for lam in lambdas_g])
+
+x_path_g = -np.log(lambdas_g)
+order_g = np.argsort(x_path_g)
+colors = {1: 'blue', 2: 'red', 3: 'green'}
+
+plt.figure(figsize=(6, 5))
+for j in range(X.shape[1]):
+    plt.plot(x_path_g[order_g], coef_path_g[order_g, j], color=colors[groups[j]])
+
+# lambda lines
+plt.axvline(-np.log(lambda_min_g), color='black', linestyle='--')
+plt.axvline(-np.log(lambda_1se_g), color='black', linestyle='-')
+
+# legend: predictor colors plus lambda lines
+legend_items = [
+    Line2D([0], [0], color='blue', label='X1'),
+    Line2D([0], [0], color='red', label='X2'),
+    Line2D([0], [0], color='green', label='X3'),
+    Line2D([0], [0], color='black', linestyle='--', label='Lambda min'),
+    Line2D([0], [0], color='black', linestyle='-', label='Lambda 1-SE')]
+
+plt.legend(handles=legend_items)
+plt.xlabel('-Log(Lambda)')
+plt.ylabel('Standardized coefficients')
+plt.title('Group Lasso Coefficient Paths')
+plt.show()
+```
+
+The coefficient paths plot shows the benefit of using $\lambda_{1se}$ over $\lambda_{min}$ in the model. The slightly larger $\lambda_{1se}$ value shrinks the coefficients for the $X_3$ category (green) to zero, while the $\lambda_{min}$ value retains some nonzero coefficients. The plot also shows that the coefficients from the $X_1$ category (blue)reach zero at a $\lambda$ value slightly greater than $\lambda_{1se}$.
+
+A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of group lasso regularization. 
+```{python}
+# COMMENTED OUT AFTER RUNNING
+
+# # column groups (same order as the design matrix)
+# X1_cols = groups == 1
+# X2_cols = groups == 2
+# X3_cols = groups == 3
+
+# # initialize lists to store simulation results
+# group_results = []
+# group_coefs = []
+
+# for i in range(n_sims):
+
+#     # 1. Generate simulated dataset
+#     df_sim = generate_data_sim1()
+
+#     # 2. Create design matrix
+#     X_sim, Y_sim = create_design_matrix(df_sim)
+
+#     # 3. Run group lasso cross-validation
+#     idx_min, idx_1se, mse_g = run_group_lasso_cv(X_sim, Y_sim, lambdas_g, cv)
+#     lam = lambdas_g[idx_1se]
+
+#     # 4. Fit group lasso using lambda_1se
+#     model = make_gl_pipeline(lam).fit(X_sim, Y_sim)
+#     ref_row = pd.DataFrame(np.zeros((1, X_sim.shape[1])), columns=X_sim.columns)
+#     intercept = float(np.ravel(model.predict(ref_row))[0])
+
+#     # 5. Extract coefficients
+#     coef = model.named_steps['grouplasso'].coef_.ravel()
+#     scale = model.named_steps['standardscaler'].scale_
+#     coef_orig = coef / scale   # original (reference cell) scale; zeros are unaffected
+
+#     # 6. Count nonzero coefficients by predictor (tolerance for iterative solver)
+#     X1_nz = int(np.sum(np.abs(coef[X1_cols]) > 1e-6))
+#     X2_nz = int(np.sum(np.abs(coef[X2_cols]) > 1e-6))
+#     X3_nz = int(np.sum(np.abs(coef[X3_cols]) > 1e-6))
+
+#     # 7. Append results from current simulation
+#     group_results.append({
+#         'Simulation': i + 1,
+#         'Lambda_1se': lam,
+#         'CV_MSE': mse_g[idx_1se],
+#         'Intercept': intercept,
+#         'X1_Nonzero': X1_nz,
+#         'X2_Nonzero': X2_nz,
+#         'X3_Nonzero': X3_nz,
+#         'X1_Selected': X1_nz > 0,
+#         'X2_Selected': X2_nz > 0,
+#         'X3_Selected': X3_nz > 0})
+#     group_coefs.append(coef_orig)
+
+# sim500_group_df = pd.DataFrame(group_results)
+# group_coefs = np.array(group_coefs)   # n_sims x 30, original scale
+
+# # save results to a csv file
+# sim500_group_df.to_csv('sim500_group_lasso.csv', index=False)
+# pd.DataFrame(group_coefs, columns=X_sim.columns).to_csv('sim500_group_lasso_coefs.csv', index=False)
+```
+
+The results of the 500 simulations were saved to a csv file, and the first 10 rows of the results are shown below. The simulation results will be analyzed together with the results of the lasso and fusion simulations in a future section.
+```{python}
+sim500_group_df = pd.read_csv('sim500_group_lasso.csv')
+sim500_group_df.head(10)
+```
+
+#### Fusion
+
+#### Pairwise Fusion
+
+From the fusion approaches in Tutz and Gertheiss (2016), the pairwise fusion approach was selected for this simulation. It was selected because it is a general approach used for non-ordinal categorical data. 
+
+The pairwise fusion approach penalizes the absolute differences between the effects of every pair of levels within a category. The objective function for pairwise fusion can be written as follows:
+$$
+\hat{\beta}_{fuse} =
+\underset{\beta}{\operatorname{argmin}}
+\left\{
+\|Y-X\beta\|_2^2 +
+\lambda\sum_{f=1}^{F}\sum_{k<l}
+w_{kl}^{(f)}|\alpha_{fk}-\alpha_{fl}|
+\right\}
+$$
+
+where:   
+- $\beta$ = coefficient vector   
+- $Y$ = response vector   
+- $X$ = design matrix   
+- $F$ = number of categories ($F=3$ for this simulation)   
+- $\alpha_{fk}$ = estimated effect of category $f$, level $k$   
+- $\alpha_{fk}$ = estimated effect of category $f$, level $l$ (every pairwise combination within the category)    
+- $w_{kl}^{(f)}$ = weight for the pair of categories $k$ and $l$ of category $f$   
+- $\lambda$ = regularization parameter    
+
+The second term in the objective function is the pairwise fusion penalty. It is an ($L_1$) penalty applied to differences between category effects. During fusion regularization, the penalty compares the differences in level effects, instead of the $\beta$ coefficients themselves. The differences in level effects are compared for all possible level pairs within a category. The fusion penalty encourages the differences in these level effects to shrink toward zero, resulting in some levels being fused together.
+
+The weights for the pair of levels $(k,l)$ of cateogory $X_f$ were as follows.
+$$
+w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
+$$
+where $n^{(f)}_k$ is the number of observations at cateogory $X_f$, level $k$ (Tutz & Gertheiss, 2016). The factor $1/K_f$ adjusts for the number of levels, so that categories with many levels, are not penalized more heavily.
+
+Pairwise fusion was implemented using the cvxpy library. The same reference cell design matrix was used as for the other methods, using the last level of each predictor as the reference. 
+
+The pairwise fusion penalty was implemented using a weighted difference matrix, $D$. The matrix $D$ was constructed to represent pairwise differences between all possible pairs of levels from each category. Each row of $D$ represents one pairwise difference, and the columns correspond to the coefficients of the design matrix. The weights for each pairwise difference were calculated based on the formula above. 
+
+Within the $X_1$ category, there are 3 levels, resulting in 3 pairwise differences. Within the $X_2$ category, there are 10 levels, resulting in $\binom{10}{2} = \frac{10(10-1)}{2} = 45$ pairwise differences. Within the $X_3$ category, there are 20 levels, resulting in $\binom{20}{2} = \frac{20(20-1)}{2} = 190$ pairwise differences. Therefore, the total number of rows in the $D$ matrix is $3 + 45 + 190 = 238$. The number of columns in the $D$ matrix corresponds to the number of coefficients in the design matrix, which is 30 (the sum of the non-reference levels across all categories).
+```{python}
+import cvxpy as cp
+from sklearn.base import BaseEstimator, RegressorMixin
+
+def build_penalty_matrix(X, group_ids):
+
+    n, p = X.shape
+    rows = []
+
+    for g in np.unique(group_ids):
+
+        # columns for this category (non-reference levels)
+        cols = np.where(group_ids == g)[0]
+        K = len(cols) + 1
+
+        # observations per level, with the reference level last
+        col_counts = X[:, cols].sum(axis=0)
+        counts = np.append(col_counts, n - col_counts.sum())
+
+        # one row for every pair of levels (k, l)
+        for k in range(K):
+            for l in range(k + 1, K):
+                w = (1 / K) * np.sqrt((counts[k] + counts[l]) / n)
+                row = np.zeros(p)
+                row[cols[k]] = w
+                if l < K - 1:          # l is not the reference level
+                    row[cols[l]] = -w
+                rows.append(row)
+
+    return np.array(rows)
+
+# should be (238, 30)
+print(build_penalty_matrix(X.to_numpy(dtype=float), groups).shape)
+```
+
+Since a convenient python library for pairwise fusion was not identified, a custom function was written to fit the model using the cvxpy library. CVXPY is a python library for convex optimization problems. 
+
+A function was written to estimate the regression coefficients and intecept by minimizing the objective function as defined above. First, the weighted pairwise different matrix $D$ is constructed. The regression coefficients and intercept are then defined as optimization variables, and cvxpy solves the objective function using the CLARABEL solver. The function returns the estimated regression coefficients and intercept.
+```{python}
+def fit_pairwise_fusion(X, y, lam, group_ids):
+
+    # convert inputs to NumPy arrays
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float)
+    n, p = X.shape
+
+    # construct difference matrix D
+    D = build_penalty_matrix(X, group_ids)
+
+    # define beta and intercept
+    beta = cp.Variable(p)
+    b0 = cp.Variable()
+
+    # define objective function
+    objective = (cp.sum_squares(y - b0 - X @ beta) / (2 * n) + lam * cp.norm1(D @ beta))
+
+    # solve optimization problem
+    problem = cp.Problem(cp.Minimize(objective))
+    problem.solve(solver=cp.CLARABEL)
+
+    # return estimated coefficients and intercept
+    return beta.value, b0.value
+```
+
+Unlike the libraries used for lasso and group lasso, the solver used by cvxpy does not return exact zeros. Therefore, coefficients and differences between coefficients were treated as equal to zero when their absolute value was less than $10^{-4}$. The number of groups for a category was determined by counting the number of distinct effects among its levels, including the reference level with an effect of zero. A category with only one group has had all levels fused together.
+```{python}
+def count_groups(effects, tol=1e-4):
+
+    # number of distinct effects after sorting (a new group starts where a gap exceeds tol)
+    s = np.sort(effects)
+    return 1 + int(np.sum(np.diff(s) > tol))
+
+def effects_by_group(coef, group_ids, g):
+
+    # extract category effects and append reference effect
+    return np.append(coef[group_ids == g], 0.0)
+```
+
+Tuning followed the same approach as the ordinary lasso and group lasso: 10-fold cross-validation was used to calculate the CV-MSE across a $\lambda$ grid. However, because the pairwise fusion model was implemented using standalone functions rather than through a sklearn library, the cross_val_score() function could not be used directly. Instead, the K-fold cross-validation procedure was implemented manually. For each value of $\lambda$, the data were divided into training and validation folds. The model was fit using the training observations, and predictions were generated for the validation observations. The validation MSE was calculated for each fold, and the average CV-MSE was used to evaluate each value of $\lambda$. $\lambda_{min}$ was defined as the $\lambda$ with the minimum CV-MSE, and $\lambda_{1se}$ was defined as the largest $\lambda$ whose CV-MSE was within one standard error of the minimum. 
+```{python}
+lambdas_f = np.logspace(-3, 0, 30)
+
+def run_fusion_cv(X, Y, lambdas, cv):
+
+    cv_mse = []
+    cv_fold_mse = []
+
+    for lam in lambdas:
+
+        fold_mse = []
+
+        for train_idx, test_idx in cv.split(X):
+
+            # separate training and validation data
+            X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+            Y_train, Y_test = Y.iloc[train_idx], Y.iloc[test_idx]
+
+            # fit pairwise fusion using training data
+            coef, intercept = fit_pairwise_fusion(X_train, Y_train, lam, groups)
+
+            # generate predictions for validation data
+            Y_pred = X_test.to_numpy(dtype=float) @ coef + intercept
+
+            # calculate validation MSE
+            mse = np.mean((Y_test.to_numpy() - Y_pred) ** 2)
+            fold_mse.append(mse)
+
+        # store average and individual fold MSEs
+        cv_mse.append(np.mean(fold_mse))
+        cv_fold_mse.append(fold_mse)
+
+    # identify lambda with minimum CV-MSE
+    cv_mse = np.array(cv_mse)
+    idx_min = np.argmin(cv_mse)
+
+    # calculate standard error at minimum CV-MSE
+    fold_mse_min = cv_fold_mse[idx_min]
+    se_min = np.std(fold_mse_min, ddof=1) / np.sqrt(len(fold_mse_min))
+
+    # identify largest lambda within one standard error
+    idx_1se = np.where(cv_mse <= cv_mse[idx_min] + se_min)[0][-1]
+
+    return idx_min, idx_1se, cv_mse
+```
+
+Next, the functions written for fitting pairwise fusion, calculating the number of groups, and running the cross-validation to select $\lambda$ were used to fit the model for a single dataset. The $\lambda_{min}$ and $\lambda_{1se}$ values were calculated, and the model was fit at $\lambda_{1se}$. The number of nonzero coefficients and the estimated number of groups for each category were calculated. A summary table was constructed to show the results.
+```{python}
+idx_min, idx_1se, mse_values_f = run_fusion_cv(X, Y, lambdas_f, cv)
+
+# fit pairwise fusion at lambda_1se
+lambda_1se_f = lambdas_f[idx_1se]
+coef_1se_f, intercept_1se_f = fit_pairwise_fusion(X, Y, lambda_1se_f, groups)
+
+# nonzero coefficients and estimated number of groups by predictor
+nz_1se = [int(np.sum(np.abs(coef_1se_f[groups == g]) > 1e-4)) for g in (1, 2, 3)]
+ng_1se = [count_groups(effects_by_group(coef_1se_f, groups, g)) for g in (1, 2, 3)]
+
+comparison_f = pd.DataFrame({
+    'Model': ['Lambda 1-SE'],
+    'Lambda': [lambda_1se_f],
+    'CV-MSE': [mse_values_f[idx_1se]],
+    'X1 Nonzero': [nz_1se[0]], 'X2 Nonzero': [nz_1se[1]], 'X3 Nonzero': [nz_1se[2]],
+    'X1 Groups': [ng_1se[0]], 'X2 Groups': [ng_1se[1]], 'X3 Groups': [ng_1se[2]]})
+
+comparison_f
+```
+
+The cross-validation MSE results were plotted against the $\lambda$ values to visualize the MSE at $\lambda_{min}$ and $\lambda_{1se}$. 
+```{python}
+from matplotlib.lines import Line2D
+
+# lambda values from the CV indices
+lambda_min_f = lambdas_f[idx_min]
+lambda_1se_f = lambdas_f[idx_1se]
+
+# cross-validation curve
+plt.figure(figsize=(6, 5))
+plt.plot(lambdas_f, mse_values_f, marker='o', markersize=3)
+plt.axvline(lambda_min_f, color='red', linestyle='--', label='Lambda min')
+plt.axvline(lambda_1se_f, color='green', linestyle='--', label='Lambda 1-SE')
+plt.xscale('log')
+plt.xlabel('Lambda')
+plt.ylabel('Cross-validation MSE')
+plt.title('Pairwise Fusion: 10-fold Cross-validation')
+plt.legend()
+plt.show()
+```
+
+Next, the coefficient paths across the $\lambda$ grid were plotted for the non-reference levels of each predictor. Levels that are fused have paths that merge, and levels fused with the reference level merge with zero.
+```{python}
+# fit pairwise fusion across the lambda grid. 0 for coefficient. 
+coef_path_f = np.array([fit_pairwise_fusion(X, Y, lam, groups)[0] for lam in lambdas_f])
+
+# calculate -log(lambda) and sort for plotting
+x_path_f = -np.log(lambdas_f)
+order_f = np.argsort(x_path_f)
+colors = {1: 'blue', 2: 'red', 3: 'green'}
+
+# plot of coefficient path across lambda grid
+plt.figure(figsize=(6, 5))
+for j in range(X.shape[1]):
+    plt.plot(x_path_f[order_f], coef_path_f[order_f, j], color=colors[groups[j]])
+
+# lambda lines
+plt.axvline(-np.log(lambda_min_f), color='black', linestyle='--')
+plt.axvline(-np.log(lambda_1se_f), color='black', linestyle='-')
+
+# legend: predictor colors plus lambda lines
+legend_items = [
+    Line2D([0], [0], color='blue', label='X1'),
+    Line2D([0], [0], color='red', label='X2'),
+    Line2D([0], [0], color='green', label='X3'),
+    Line2D([0], [0], color='black', linestyle='--', label='Lambda min'),
+    Line2D([0], [0], color='black', linestyle='-', label='Lambda 1-SE')]
+
+plt.legend(handles=legend_items)
+plt.xlabel('-Log(Lambda)')
+plt.ylabel('Coefficients')
+plt.title('Pairwise Fusion Coefficient Paths')
+plt.show()
+```
+
+The coefficient paths show the expected fusing of levels within a category. Some of the $X_2$ coefficients (red) fuse together near $\lambda_{min}$ or $\lambda_{1se}$. The $X_3$ coefficients (green) fused around $\lambda_{min}$. The behavior of the $X_2$ coefficients is consistent with the data generation model, where $X_2$ is the only category to have an effect on the response. 
+
+A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of pairwise fusion regularization. 
+```{python}
+# COMMENTED OUT AFTER RUNNING
+
+# # column groups (same order as the design matrix); skip if already defined
+# X1_cols = groups == 1
+# X2_cols = groups == 2
+# X3_cols = groups == 3
+
+# # initialize lists to store simulation results
+# fusion_results = []
+# fusion_coefs = []
+
+# for i in range(n_sims):
+
+#     # 1. Generate simulated dataset
+#     df_sim = generate_data_sim1()
+
+#     # 2. Create design matrix
+#     X_sim, Y_sim = create_design_matrix(df_sim)
+
+#     # 3. Run pairwise fusion cross-validation
+#     idx_min, idx_1se, mse_f = run_fusion_cv(X_sim, Y_sim, lambdas_f, cv)
+#     lam = lambdas_f[idx_1se]
+
+#     # 4. Fit pairwise fusion using lambda_1se
+#     coef, intercept = fit_pairwise_fusion(X_sim, Y_sim, lam, groups)
+
+#     # 5. Count nonzero coefficients by predictor (tolerance for the solver)
+#     X1_nz = int(np.sum(np.abs(coef[X1_cols]) > 1e-4))
+#     X2_nz = int(np.sum(np.abs(coef[X2_cols]) > 1e-4))
+#     X3_nz = int(np.sum(np.abs(coef[X3_cols]) > 1e-4))
+
+#     # 6. Estimated number of groups (distinct level effects) by predictor
+#     X1_ng = count_groups(effects_by_group(coef, groups, 1))
+#     X2_ng = count_groups(effects_by_group(coef, groups, 2))
+#     X3_ng = count_groups(effects_by_group(coef, groups, 3))
+
+#     # 7. Append results from current simulation
+#     fusion_results.append({
+#         'Simulation': i + 1,
+#         'Lambda_1se': lam,
+#         'CV_MSE': mse_f[idx_1se],
+#         'Intercept': intercept,
+#         'X1_Nonzero': X1_nz,
+#         'X2_Nonzero': X2_nz,
+#         'X3_Nonzero': X3_nz,
+#         'X1_Groups': X1_ng,
+#         'X2_Groups': X2_ng,
+#         'X3_Groups': X3_ng,
+#         'X1_Selected': X1_nz > 0,
+#         'X2_Selected': X2_nz > 0,
+#         'X3_Selected': X3_nz > 0})
+#     fusion_coefs.append(coef)
+
+# sim500_fusion_df = pd.DataFrame(fusion_results)
+# fusion_coefs = np.array(fusion_coefs)   # n_sims x 30, original scale
+
+# # save results to a csv file
+# sim500_fusion_df.to_csv('sim500_fusion.csv', index=False)
+# pd.DataFrame(fusion_coefs, columns=X_sim.columns).to_csv('sim500_fusion_coefs.csv', index=False)
+```
+
+The results of the 500 simulations were saved to a csv file, and the first 10 rows of the results are shown below. The simulation results will be analyzed together with the results of the lasso and group lasso simulations in the following section.
+```{python}
+sim500_fusion_df = pd.read_csv('sim500_fusion.csv')
+sim500_fusion_df.head(10)
+```
+
+### Comparison of Simulation Results For Lasso, Group Lasso, and Pairwise Fusion
+
+#### Variable Selection
+
+ADD TEXT FOR GROUND TRUTH
+
+The results from the 500 simulations for the ordinary lasso, group lasso, and pairwise fusion regularization were first evaluated for variable selection. This was done by calculating the proportion of simulations in which each $X_1$, $X_2$, and $X_3$ category was selected, having at least one nonzero coefficient. The results were first summarized in a table, and were then plotted in a grouped bar chart.
+```{python}
+# organize simulation results by regularization method
+simulation_dfs = {
+    'Lasso': sim500_lasso_df,
+    'Group Lasso': sim500_group_df,
+    'Pairwise Fusion': sim500_fusion_df
+}
+
+# selection columns for each category
+selection_cols = ['X1_Selected', 'X2_Selected', 'X3_Selected']
+
+# calculate selection frequency for each method and category
+selection_results = []
+
+for method, df in simulation_dfs.items():
+
+    for category, col in zip(['X1', 'X2', 'X3'], selection_cols):
+
+        frequency = df[col].mean() * 100
+
+        selection_results.append({
+            'Method': method,
+            'Category': category,
+            'Selection Frequency': frequency
+        })
+
+selection_freq_df = pd.DataFrame(selection_results)
+
+selection_freq_df
+```
+
+```{python}
+# reshape results for plotting
+plot_data = selection_freq_df.pivot(
+    index='Category',
+    columns='Method',
+    values='Selection Frequency'
+)
+
+# define plotting positions
+categories = plot_data.index
+methods = ['Lasso', 'Group Lasso', 'Pairwise Fusion']
+
+x = np.arange(len(categories))
+width = 0.25
+
+# create grouped bar chart
+plt.figure(figsize=(6, 5))
+
+for i, method in enumerate(methods):
+    plt.bar(
+        x + (i - 1) * width,
+        plot_data[method],
+        width,
+        label=method
+    )
+
+plt.xticks(x, categories)
+plt.ylim(0, 105)
+plt.xlabel('Category')
+plt.ylabel('Selection Frequency (%)')
+plt.title('Variable Selection Performance Across 500 Simulations')
+plt.legend()
+plt.grid(axis='y', alpha=0.3)
+plt.show()
+```
+
+As shown in the plot, all three regularization methods correctly selected the $X_2$ category in all of the simulations, demonstrating excellent performance in variable selection. For the $X_1$ category, the ordinary lasso and group lasso incorrectly selected it in about 15% of the simulations, while the pairwise fusion method incorrectly selected it in about about 8% of the simulations. In general, all three methods performed well for the $X_1$ category, with pairwise fusion performing the best. For the $X_3$ category, the ordinary lasso incorrectly selected it in approximately 64% of the simulations, while the group lasso and pairwise fusion methods performed much better, with incorrect selection in about 8% and 21%, respectively. 
+
+When comparing regularization methods across variable selection for all three $X_1$, $X_2$, and $X_3$ categories, the groupwise lasso performed the best, followed by pairwise fusion. Ordinary lasso method demonstrated good performance with properly selecting $X_2$ and not selecting $X_3$, but displayed poor performance in selecting $X_3$. These results suggest that group lasso provided the most consistent variable selection performance across the three categories, while pairwise fusion also performed well and was particularly effective at avoiding false selection of ($X_1$).
+
+#### Category Fusion
+
+NEED TEXT
+
+
+#### Predictive Performance
+
+NEED TEXT
+
+
+### Conclusions
+
+NEED TEXT
+
