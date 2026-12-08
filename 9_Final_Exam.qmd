@@ -1,5 +1,5 @@
 ---
-title: 'Final Exam - Simulation 1'
+title: 'Final Exam'
 
 ---
 
