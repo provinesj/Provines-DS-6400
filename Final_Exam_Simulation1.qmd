@@ -1,5 +1,5 @@
 ---
-title: 'Final Exam'
+title: 'Final Exam - Simulation 1'
 
 ---
 
@@ -111,11 +111,11 @@ The results of the inspection were satisfactory, so the data generation process 
 
 ### Parameterization of the Design Matrix
 
-Four different parameterziation techniques were considered for this simulation: cell means, reference cell, unweighted average deviation, and weighted average deviation. Reference cell parameterization was selected due to its ease of interpretability. The last level within each category ($X_1=3$, $X_2=10$, $X_3=20$) was used as the reference, and each remaining level was coded with a 0 or 1 indicator. Each $\beta$ coefficient is therefore the difference in expected response between that level and the reference level in that category. The intercept is the expected response when all predictors are at their reference levels.
+Four different parameterization techniques were considered for this simulation: cell means, reference cell, unweighted average deviation, and weighted average deviation. Reference cell parameterization was selected due to its ease of interpretability. The last level within each category ($X_1=3$, $X_2=10$, $X_3=20$) was used as the reference, and each remaining level was coded with a 0 or 1 indicator. Each $\beta$ coefficient is therefore the difference in expected response between that level and the reference level in that category. The intercept is the expected response when all predictors are at their reference levels.
 
 In contrast, the average deviation parameterizations express each coefficient as a deviation from an average of the levels. Therefore, a value of zero means it is equal to the average level instead of indicating it is equal to another specific level. A similar statement can be made about the weighted average deviation parameterization, except that the weighted average is used. For cell means parameterization, coefficients are the level means themselves. A value of zero would mean a level has an expected response of zero. Then differences between levels are not shown directly and must be computed.
 
-Based on the reference cell parameterization, two dummy predictors were used for $X_1$, 9 dummy predictors for $X_2$, and 19 dummy predictors for $X_3$. Including the one intercept column, the design matrix for the dataset had dimensions of 200 x 31. 
+Based on the reference cell parameterization, two dummy predictors were used for $X_1$, 9 dummy predictors for $X_2$, and 19 dummy predictors for $X_3$. Including the one intercept column, the design matrix for the dataset had dimensions of 200 x 31. Note that for implementation in python, the design matrix excluded the $\beta$ intercept, and the intercept was estimated separately.
 
 The conditional expectation expression for the model was therefore:
 $$
@@ -201,7 +201,7 @@ where:
 
 The second term in the objective function represents the $L_1$ penalty term associated with lasso regularization. This penalty encourages $\beta$ coefficient estimates to shrink toward zero, with some coefficients becoming exactly zero.
 
-The lasso regression was performed using the Lasso sklearn library. The parameters of the lasso regression were defined as follows. K-fold cross-validation, using 10 folds, was used to determine the optimal penalty term, $\lambda$. Cross validation was performed using the Kfold and cross_val_score libraries. $\lambda$ values were defined on a logarithmic scale, with 30 different values being logarithmically distributed within the scale.
+The lasso regression was implemented using the Lasso sklearn library. The parameters of the lasso regression were defined as follows. K-fold cross-validation, using 10 folds, was used to determine the optimal penalty term, $\lambda$. Cross validation was performed using the Kfold and cross_val_score libraries. $\lambda$ values were defined on a logarithmic scale, with 30 different values being logarithmically distributed within the scale.
 
 Predictors were standardized using the StandardScaler library from sklearn. This scales the predictors to have a mean of 0 and standard deviation of 1. 
 ```{python}
@@ -368,7 +368,7 @@ comparison = pd.DataFrame({
 comparison
 ```
 
-Based on the results of the table, the $\lambda_{min}$ and $\lambda_{1se}$ models performed similarly, with both models having similar CV-MSE and non-zero predictors for the X1 and X2 predictor categories. However, using $\lambda_{1se}$ produced a sparser model with fewer non-zero coefficients in the X3 predictor category. A sparser model was expected with the $\beta_{1se}$ model since $\lambda_{1se}$ > $\lambda_{min}$.
+Based on the results of the table, the $\lambda_{min}$ and $\lambda_{1se}$ models performed similarly, with both models having similar CV-MSE and non-zero predictors for the X1 and X2 predictor categories. However, using $\lambda_{1se}$ produced a sparser model with fewer non-zero coefficients in the X3 predictor category. A sparser model was expected with the $\lambda_{1se}$ model since $\lambda_{1se}$ > $\lambda_{min}$.
 
 A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of ordinary lasso regularization. 
 ```{python}
@@ -468,7 +468,7 @@ where:
 - $\|\beta_g\|_2$ = Euclidean ($L_2$) norm of the coefficients in group $g$   
 - $\lambda$ = regularization parameter   
 
-The second term in the objective function is the group lasso penalty. Because the $L_2$ norm is not squared, the penalty shrinks the $\beta$ coefficients of a group toward zero together. All of the $\beta$ coefficients of the group are either nonzero or set exactly to zero. As a result, the group lasso can select or eliminate entire groups of coefficients, rather than selecting indvidiual coefficients independently within a group.The weight $\sqrt{p_g}$ accounts for group size to prevent larger groups from being unfairly penalized more heavily due to having more coefficients.
+The second term in the objective function is the group lasso penalty. Because the $L_2$ norm is not squared, the penalty shrinks the $\beta$ coefficients of a group toward zero together. The group lasso penalty encourages the coefficients within a group to shrink toward zero together. It can therefore select or eliminate entire groups of coefficients, rather than selecting individual coefficients independently within a group. The weight $\sqrt{p_g}$ accounts for group size to prevent larger groups from being unfairly penalized more heavily due to having more coefficients.
 
 In this simulation, each category forms one group. Using the reference cell parameterization, the groups contain $p_1=2$, $p_2=9$, and $p_3=19$ coefficients.
 
@@ -541,7 +541,7 @@ comparison_g
 
 Based on the results of the table, the group lasso model using $\lambda_{1se}$ kept all 9 non-reference coefficients for the $X_2$ category and set all 19 coefficients for the $X_3$ category to zero. Both of these results were as expected. However, the model kept the 2 coefficients for the $X_1$ category (they were nonzero), so $X_1$ was incorrectly selected. This result reflects the nature of the group lasso penalty: the coefficients within a category were either all set to zero together ($X_3$) or retained together ($X_1$ and $X_2$). 
 
-Next, plots were developed for the group lasso cross-validation MSE curve and the coefficient paths across the $\lambda$ grid. This was used to visualize the the number of nonzero $\beta$ coefficients and to see how the coefficients within each predictor category went to zero together or stayed nonzero.
+Next, plots were developed for the group lasso cross-validation MSE curve and the coefficient paths across the $\lambda$ grid. This was used to visualize the number of nonzero $\beta$ coefficients and to see how the coefficients within each predictor category went to zero together or stayed nonzero.
 ```{python}
 from matplotlib.lines import Line2D
 
@@ -686,13 +686,13 @@ where:
 - $X$ = design matrix   
 - $F$ = number of categories ($F=3$ for this simulation)   
 - $\alpha_{fk}$ = estimated effect of category $f$, level $k$   
-- $\alpha_{fk}$ = estimated effect of category $f$, level $l$ (every pairwise combination within the category)    
+- $\alpha_{fl}$ = estimated effect of category $f$, level $l$ (every pairwise combination within the category)    
 - $w_{kl}^{(f)}$ = weight for the pair of categories $k$ and $l$ of category $f$   
 - $\lambda$ = regularization parameter    
 
 The second term in the objective function is the pairwise fusion penalty. It is an ($L_1$) penalty applied to differences between category effects. During fusion regularization, the penalty compares the differences in level effects, instead of the $\beta$ coefficients themselves. The differences in level effects are compared for all possible level pairs within a category. The fusion penalty encourages the differences in these level effects to shrink toward zero, resulting in some levels being fused together.
 
-The weights for the pair of levels $(k,l)$ of cateogory $X_f$ were as follows.
+The weights for the pair of levels $(k,l)$ of category $X_f$ were as follows.
 $$
 w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 $$
@@ -740,7 +740,7 @@ print(build_penalty_matrix(X.to_numpy(dtype=float), groups).shape)
 
 Since a convenient python library for pairwise fusion was not identified, a custom function was written to fit the model using the cvxpy library. CVXPY is a python library for convex optimization problems. 
 
-A function was written to estimate the regression coefficients and intecept by minimizing the objective function as defined above. First, the weighted pairwise different matrix $D$ is constructed. The regression coefficients and intercept are then defined as optimization variables, and cvxpy solves the objective function using the CLARABEL solver. The function returns the estimated regression coefficients and intercept.
+A function was written to estimate the regression coefficients and intercept by minimizing the objective function as defined above. First, the weighted pairwise difference matrix $D$ is constructed. The regression coefficients and intercept are then defined as optimization variables, and cvxpy solves the objective function using the CLARABEL solver. The function returns the estimated regression coefficients and intercept.
 ```{python}
 def fit_pairwise_fusion(X, y, lam, group_ids):
 
@@ -1058,7 +1058,7 @@ plt.show()
 
 As shown in the plot, all three regularization methods correctly selected the $X_2$ category in all of the simulations, demonstrating excellent performance in variable selection. For the $X_1$ category, the ordinary lasso and group lasso incorrectly selected it in about 15% of the simulations, while the pairwise fusion method incorrectly selected it in about about 8% of the simulations. In general, all three methods performed well for the $X_1$ category, with pairwise fusion performing the best. For the $X_3$ category, the ordinary lasso incorrectly selected it in approximately 64% of the simulations, while the group lasso and pairwise fusion methods performed much better, with incorrect selection in about 8% and 21%, respectively. 
 
-When comparing regularization methods across variable selection for all three $X_1$, $X_2$, and $X_3$ categories, the groupwise lasso performed the best, followed by pairwise fusion. Ordinary lasso method demonstrated good performance with properly selecting $X_2$ and not selecting $X_3$, but displayed poor performance in selecting $X_3$. These results suggest that group lasso provided the most consistent variable selection performance across the three categories, while pairwise fusion also performed well and was particularly effective at avoiding false selection of ($X_1$).
+When comparing regularization methods across variable selection for all three $X_1$, $X_2$, and $X_3$ categories, group lasso performed the best at excluding $X_3$, while pairwise fusion performed the best at excluding $X_1$. Ordinary lasso method demonstrated good performance with properly selecting $X_2$ and excluding $X_1$, but displayed poor performance in selecting $X_3$. These results suggest that group lasso provided the most consistent variable selection performance across the three categories, while pairwise fusion also performed well and was particularly effective at avoiding false selection of ($X_1$).
 
 #### Category Fusion
 
@@ -1102,7 +1102,7 @@ def get_level_effects(coef_df, simulation, category):
     return np.array(effects)
 ```
 
-Another function was developed to assign category levels to estimated groups based on the similarity of their effects. Effects were sorted and compared sequentially, with levels assigned to the same group when their difference was within a specified tolerance of $10^{-4}$. This tolerance was the same as used for the pairwise fusion method and accounts for small numerical differences in the coefficient estimates.
+Another function was developed to assign each category level to an estimated group based on the similarity of their effects. Effects were sorted and compared sequentially, with category levels being assigned to the same group when their difference was within a tolerance of $10^{-4}$. This tolerance was the same as used for the pairwise fusion method and accounts for small numerical differences in the coefficient estimates.
 ```{python}
 def assign_groups(effects, tol=1e-4):
 
@@ -1227,13 +1227,13 @@ plt.show()
 
 As shown in the boxplot, all three regularization methods had a median ARI score of 1 for $X_1$, indicating that at least half of the simulations resulted in perfect recovery of the true group memberships. However, all three methods had some simulations with ARI scores near zero, indicating results similar to random chance. Results were somewhat similar for $X_3$, with group lasso and pairwise fusion having median ARI scores of 1. However, lasso produced a much wider range of ARI scores from 0 to 1, indicating less consistent category fusion performance. 
 
-For $X_2$, results were considerably different. Lasso had a median ARI of less than 0, indicating slightly worse agreement than random chance. Group lasso had an ARI score of 0 across all simulations, indicating the same performance as random chance. Pairwise fusion performed better, having a median ARI of about 0.14. However, its wide range of results indicate inconsistent performance.
+For $X_2$, results were considerably different. Lasso had a median ARI of less than 0, indicating slightly worse agreement than random chance. Group lasso had an ARI score of 0 across all simulations, indicating the same performance as random chance. Pairwise fusion performed better, having a median ARI of about 0.14. However, its wide range of results indicate inconsistent performance. These results were somewhat surprising since all three methods performed well at correctly selecting $X_2$. This demonstrates the differences between variable selection and category fusion.
 
-When evaluating all three regularization methods for category fusion, pairwise fusion generally performed better than ordinary lasso and group lasso. It produced the highest ARI scores for $X_1$ and $X_3$, though its performance for $X_2$ was still inconsistent. Group lasso also had excellent performance for $X_1$ and $X_3$, but its performance for $X_2$ was no better than random chance. Overall, none of the three regularization methods demonstrated superb performance for $X_2$.
+When evaluating all three regularization methods for category fusion, pairwise fusion generally performed better than ordinary lasso and group lasso. It produced high ARI scores for $X_1$ and $X_3$, though its performance for $X_2$ was still inconsistent. Group lasso also had excellent performance for $X_1$ and $X_3$, but its performance for $X_2$ was no better than random chance. Overall, none of the three regularization methods demonstrated high ARI scores for $X_2$.
 
 #### Predictive Performance
 
-To compare the predictive performance of the three regularization methods, independent test datasets were generated using the same data generating process used to fit the models. Each test dataset consisted of N=100000 observations, with 500 independent test simulations. A larger number of observations was used in this evaluation to develop more stable error estimates. Predictions were obtained using the previously fitted models and their corresponding estimated coefficients and intercepts. The MSE was calculated for each model across the 500 simulations, and the results were compared.
+To compare the predictive performance of the three regularization methods, independent test datasets were generated using the same data generating process used to fit the models. Each test dataset consisted of N=100,000 observations, with 500 independent test simulations. A larger number of observations was used in this evaluation to develop more stable error estimates. Predictions were obtained using the previously fitted models and their corresponding estimated coefficients and intercepts. The MSE was calculated for each model across the 500 simulations, and the results were compared.
 
 First, the 500 independent test datasets were developed.
 ```{python}
@@ -1328,13 +1328,12 @@ plt.tight_layout()
 plt.show()
 ```
 
-The boxplot shows that pairwise fusion model achieved the lowest median test MSE, followed by group lasso and ordinary lasso. These values are all close to an MSE value of 1.2. Pairwise fusion and group lasso exhbited somewhat less variability in predictive performance than ordinary lasso. However, the distributions overlap considerably, suggesting that the predictive performance across the three models was similar. 
+The boxplot shows that pairwise fusion model achieved the lowest median test MSE, followed by group lasso and ordinary lasso. These values are all close to an MSE value of 1.2. Pairwise fusion and group lasso exhibited somewhat less variability in predictive performance than ordinary lasso. However, the distributions overlap considerably, suggesting that the predictive performance across the three models was similar. 
 
 ### Conclusions
 
 The ordinary lasso, group lasso, and pairwise fusion regularization methods were evaluated on a dataset with three categorical predictors, only one of which had an effect on the response. Performance of the three regularization methods was evaluated on 500 simulated datasets in terms of variable selection, category fusion, and predictive performance.
 
-Group lasso and pairwise fusion had similar performance in terms of variable selection. Ordinary lasso incorrectly selected $X_3$ more often than the other two methods. In terms of category fusion, group lasso and pairwise fusion performed similarly in properly fusing the $X_1$ and $X_2$ categories. Lasso had similar good performance for $X_1$, but had a wider range of outcomes for $X_3$. None of the three methods exhibited good performance for category fusion of $X_2$, though pairwise fusion performed better than lasso and group lasso. In terms of predictive performance, pairwise fusion showed slightly better results than group lasso, followed by ordinary lasso. However, the range of outcomes for for all three methods generally overlapped, suggesting similar performance of the three methods.
+Group lasso and pairwise fusion had similar overall performance in terms of variable selection. All three methods correctly selected $X_2$ in every simulation; however, ordinary lasso incorrectly selected $X_3$ more often than the other two methods. In terms of category fusion, group lasso performed best for $X_3$, while pairwise fusion performed best for $X_1$. Ordinary lasso also had good performance for $X_1$, but had more variability in recovering the category structure of $X_3$. None of the three methods exhibited good performance for category fusion of $X_2$, though pairwise fusion performed better than lasso and group lasso. In terms of predictive performance, pairwise fusion showed slightly better results than group lasso, followed by ordinary lasso. However, the range of outcomes for all three methods generally overlapped, suggesting similar performance of the three methods.
 
-Overall, the results of the variable selection, category fusion, and predictive performance appear reasonable. Pairwise fusion narrowly had the best predictive performance, while also having slightly better performance in category fusion and similar variable selection performance to group lasso. Group lasso had the next best predictive performance, while demonstrating better variable selection and category fusion performance compared to lasso. This suggests that models which are able to identify which predictors matter and which predictors can be grouped together can develop more accurate predictions. Alternatively, the predictive performance of the three models was relatively similar, suggesting that the choice of model should account for level of complexity and the problem objectives.
-
+Overall, the results demonstrate trade-offs among variable selection, category fusion, and predictive performance, with no regularization method consistently outperforming the others. Pairwise fusion narrowly had the best predictive performance, while also having slightly better performance in category fusion and similar variable selection performance to group lasso. Group lasso had the next best predictive performance, while demonstrating better variable selection and category fusion performance compared to lasso. Although more effective variable selection and category fusion may improve model interpretability and potentially contribute to predictive accuracy, the relatively similar predictive performance observed across the three methods suggests that the choice of regularization method should also account for model complexity and the primary objectives of the analysis.

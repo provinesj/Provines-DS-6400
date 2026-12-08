@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>9&nbsp; Final Exam – Provines DS 6400: Advanced Machine Learning I</title>
+<title>9&nbsp; Final Exam - Simulation 1 – Provines DS 6400: Advanced Machine Learning I</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -171,7 +171,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./Final_Exam_Simulation1.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Final Exam</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./Final_Exam_Simulation1.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Final Exam - Simulation 1</span></a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -247,7 +247,7 @@ window.Quarto = {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./Final_Exam_Simulation1.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Final Exam</span></span></a>
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Final Exam - Simulation 1</span></span></a>
   </div>
 </li>
     </ul>
@@ -277,7 +277,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Final Exam</span></h1>
+<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Final Exam - Simulation 1</span></h1>
 </div>
 
 
@@ -296,7 +296,7 @@ window.Quarto = {
 
 <section id="python-library-calls" class="level2" data-number="9.1">
 <h2 data-number="9.1" class="anchored" data-anchor-id="python-library-calls"><span class="header-section-number">9.1</span> Python Library Calls</h2>
-<div id="a5a90ae9" class="cell" data-execution_count="1">
+<div id="9b1f86dd" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -350,7 +350,7 @@ Y_i = 0.5 I_{(X_2\in\{1\})} +
 </span></p>
 <p>From the data generation model, it is clear that only <span class="math inline">X_2</span> has an effect on the response, <span class="math inline">Y</span>. <span class="math inline">X_1</span> and <span class="math inline">X_3</span> have no effect.</p>
 <p>A function was developed to generate the data based on the data generation model.</p>
-<div id="0164604e" class="cell" data-execution_count="2">
+<div id="7cc382ff" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generate_data_sim1(n<span class="op">=</span><span class="dv">200</span>):</span>
@@ -406,7 +406,7 @@ Y_i = 0.5 I_{(X_2\in\{1\})} +
 </details>
 </div>
 <p>Additional inspections were performed to ensure the data generation process was correct. First, descriptive statistics were inspected to confirm the number of observations and the range of values for each predictor.</p>
-<div id="3deb3751" class="cell" data-execution_count="3">
+<div id="e1870a0b" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df.describe()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -489,7 +489,7 @@ Y_i = 0.5 I_{(X_2\in\{1\})} +
 </div>
 </div>
 <p>Then the mean of the response <span class="math inline">Y</span> was inspected for different values of <span class="math inline">X2</span> to evaluate that the means reasonably resembled the appropriate coefficient values in the data generation process, accounting for error.</p>
-<div id="0a34f52e" class="cell" data-execution_count="4">
+<div id="3436360c" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df.groupby(<span class="st">'X2'</span>)[<span class="st">'Y'</span>].mean()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -515,7 +515,7 @@ Name: Y, dtype: float64</code></pre>
 <h3 data-number="9.2.2" class="anchored" data-anchor-id="parameterization-of-the-design-matrix"><span class="header-section-number">9.2.2</span> Parameterization of the Design Matrix</h3>
 <p>Four different parameterziation techniques were considered for this simulation: cell means, reference cell, unweighted average deviation, and weighted average deviation. Reference cell parameterization was selected due to its ease of interpretability. The last level within each category (<span class="math inline">X_1=3</span>, <span class="math inline">X_2=10</span>, <span class="math inline">X_3=20</span>) was used as the reference, and each remaining level was coded with a 0 or 1 indicator. Each <span class="math inline">\beta</span> coefficient is therefore the difference in expected response between that level and the reference level in that category. The intercept is the expected response when all predictors are at their reference levels.</p>
 <p>In contrast, the average deviation parameterizations express each coefficient as a deviation from an average of the levels. Therefore, a value of zero means it is equal to the average level instead of indicating it is equal to another specific level. A similar statement can be made about the weighted average deviation parameterization, except that the weighted average is used. For cell means parameterization, coefficients are the level means themselves. A value of zero would mean a level has an expected response of zero. Then differences between levels are not shown directly and must be computed.</p>
-<p>Based on the reference cell parameterization, two dummy predictors were used for <span class="math inline">X_1</span>, 9 dummy predictors for <span class="math inline">X_2</span>, and 19 dummy predictors for <span class="math inline">X_3</span>. Including the one intercept column, the design matrix for the dataset had dimensions of 200 x 31.</p>
+<p>Based on the reference cell parameterization, two dummy predictors were used for <span class="math inline">X_1</span>, 9 dummy predictors for <span class="math inline">X_2</span>, and 19 dummy predictors for <span class="math inline">X_3</span>. Including the one intercept column, the design matrix for the dataset had dimensions of 200 x 31. Note that for implementation in python, the design matrix excluded the <span class="math inline">\beta</span> intercept, and the intercept was estimated separately.</p>
 <p>The conditional expectation expression for the model was therefore: <span class="math display">
 E[Y\mid X_1,X_2,X_3] =\beta_0
 +\sum_{j=1}^{2}\beta_{1j}I(X_1=j)\\
@@ -550,7 +550,7 @@ E[Y\mid X_1,X_2,X_3] =\beta_0
 \end{bmatrix}
 </span></p>
 <p>Using this framework, the X and Y matrices were then developed in python. The reference cell parameterization was implemented with the OneHotEncoder library from sklearn. The full set of levels was specified for each category, and then the last level of each category was dropped to serve as the reference.</p>
-<div id="ee13b2e6" class="cell" data-execution_count="5">
+<div id="6e884e2d" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder</span>
@@ -601,7 +601,7 @@ Y dimensions: (200,)</code></pre>
 <p>The second term in the objective function represents the <span class="math inline">L_1</span> penalty term associated with lasso regularization. This penalty encourages <span class="math inline">\beta</span> coefficient estimates to shrink toward zero, with some coefficients becoming exactly zero.</p>
 <p>The lasso regression was performed using the Lasso sklearn library. The parameters of the lasso regression were defined as follows. K-fold cross-validation, using 10 folds, was used to determine the optimal penalty term, <span class="math inline">\lambda</span>. Cross validation was performed using the Kfold and cross_val_score libraries. <span class="math inline">\lambda</span> values were defined on a logarithmic scale, with 30 different values being logarithmically distributed within the scale.</p>
 <p>Predictors were standardized using the StandardScaler library from sklearn. This scales the predictors to have a mean of 0 and standard deviation of 1.</p>
-<div id="c5956a81" class="cell" data-execution_count="6">
+<div id="5d90dff4" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> Lasso</span>
@@ -617,7 +617,7 @@ Y dimensions: (200,)</code></pre>
 </details>
 </div>
 <p>Ordinary lasso regression was performed across the <span class="math inline">\lambda</span> grid and the cross-validation mean squared error (MSE) was calculated for each fold. The MSE results were used to identify <span class="math inline">\lambda_{min}</span>. Additionally, a value for <span class="math inline">\lambda_{1se}</span> was also calculated. This value was determined by finding the largest <span class="math inline">\lambda</span> value whose cross-validation MSE was within one standard error of the minimum MSE. The <span class="math inline">\lambda_{1se}</span> is useful because it can impose a stronger penalty than <span class="math inline">\lambda_{min}</span>, and can therefore produce a sparser model while still maintaining predictive performance.</p>
-<div id="f1faea34" class="cell" data-execution_count="7">
+<div id="44ca1611" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_lasso_cv(X, Y, lambdas, cv):</span>
@@ -654,7 +654,7 @@ Y dimensions: (200,)</code></pre>
 </details>
 </div>
 <p>The cross-validation MSE results were plotted against the <span class="math inline">\lambda</span> values to visualize the MSE values at <span class="math inline">\lambda_{min}</span> and <span class="math inline">\lambda_{1se}</span>.</p>
-<div id="d041ed82" class="cell" data-execution_count="8">
+<div id="3b0c1104" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">5</span>))</span>
@@ -682,7 +682,7 @@ Y dimensions: (200,)</code></pre>
 </div>
 </div>
 <p>Next, the coefficient paths across the entire <span class="math inline">\lambda</span> grid were plotted to visualize the coefficient values for the levels. This allowed a visual comparison of the number of non-zero coefficients for the model using the <span class="math inline">\lambda_{min}</span> vs.&nbsp;<span class="math inline">\lambda_{1se}</span>.</p>
-<div id="035a4e37" class="cell" data-execution_count="9">
+<div id="7deddaa0" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.lines <span class="im">import</span> Line2D</span>
@@ -745,7 +745,7 @@ Y dimensions: (200,)</code></pre>
 </div>
 </div>
 <p>A comparison table was then constructed to compare the performance of the <span class="math inline">\lambda_{min}</span> model vs.&nbsp;the <span class="math inline">\lambda_{1se}</span> model. The comparison included the CV-MSE and the number of non-zero coefficients for the X1, X2, and X3 predictor categories.</p>
-<div id="a0ecf18e" class="cell" data-execution_count="10">
+<div id="c9123f7f" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># retrieve CV-MSE at lambda_min and lambda_1se</span></span>
@@ -828,7 +828,7 @@ Y dimensions: (200,)</code></pre>
 </div>
 <p>Based on the results of the table, the <span class="math inline">\lambda_{min}</span> and <span class="math inline">\lambda_{1se}</span> models performed similarly, with both models having similar CV-MSE and non-zero predictors for the X1 and X2 predictor categories. However, using <span class="math inline">\lambda_{1se}</span> produced a sparser model with fewer non-zero coefficients in the X3 predictor category. A sparser model was expected with the <span class="math inline">\beta_{1se}</span> model since <span class="math inline">\lambda_{1se}</span> &gt; <span class="math inline">\lambda_{min}</span>.</p>
 <p>A simulation study was then performed using <span class="math inline">\lambda_{1se}</span> on 500 simulated datasets to evaluate the performance of ordinary lasso regularization.</p>
-<div id="d2a2d790" class="cell" data-execution_count="11">
+<div id="67bf6e51" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># COMMENTED OUT AFTER RUNNING</span></span>
@@ -901,7 +901,7 @@ Y dimensions: (200,)</code></pre>
 </details>
 </div>
 <p>The results of the 500 simulations were saved to a csv file, and the first 10 rows of the results are shown below. The simulation results will be analyzed together with the results of the group lasso and fusion simulations in a future section.</p>
-<div id="b379c340" class="cell" data-execution_count="12">
+<div id="b864fe2d" class="cell" data-execution_count="12">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>sim500_lasso_df <span class="op">=</span> pd.read_csv(<span class="st">'sim500_lasso.csv'</span>)</span>
@@ -1083,10 +1083,10 @@ Y dimensions: (200,)</code></pre>
 - <span class="math inline">p_g</span> = number of coefficients in group <span class="math inline">g</span><br>
 - <span class="math inline">\|\beta_g\|_2</span> = Euclidean (<span class="math inline">L_2</span>) norm of the coefficients in group <span class="math inline">g</span><br>
 - <span class="math inline">\lambda</span> = regularization parameter</p>
-<p>The second term in the objective function is the group lasso penalty. Because the <span class="math inline">L_2</span> norm is not squared, the penalty shrinks the <span class="math inline">\beta</span> coefficients of a group toward zero together. All of the <span class="math inline">\beta</span> coefficients of the group are either nonzero or set exactly to zero. As a result, the group lasso can select or eliminate entire groups of coefficients, rather than selecting indvidiual coefficients independently within a group.The weight <span class="math inline">\sqrt{p_g}</span> accounts for group size to prevent larger groups from being unfairly penalized more heavily due to having more coefficients.</p>
+<p>The second term in the objective function is the group lasso penalty. Because the <span class="math inline">L_2</span> norm is not squared, the penalty shrinks the <span class="math inline">\beta</span> coefficients of a group toward zero together. The group lasso penalty encourages the coefficients within a group to shrink toward zero together. It can therefore select or eliminate entire groups of coefficients, rather than selecting individual coefficients independently within a group. The weight <span class="math inline">\sqrt{p_g}</span> accounts for group size to prevent larger groups from being unfairly penalized more heavily due to having more coefficients.</p>
 <p>In this simulation, each category forms one group. Using the reference cell parameterization, the groups contain <span class="math inline">p_1=2</span>, <span class="math inline">p_2=9</span>, and <span class="math inline">p_3=19</span> coefficients.</p>
 <p>Group lasso was implemented using GroupLasso from the group_lasso library. Each category formed one group (2, 9, and 19 columns for <span class="math inline">X_1</span>, <span class="math inline">X_2</span>, and <span class="math inline">X_3</span>, respectively), and the group penalty was incorporated. Similar to ordinary lasso, all predictors were standardized using StandardScaler.</p>
-<div id="0450788a" class="cell" data-execution_count="13">
+<div id="ae819674" class="cell" data-execution_count="13">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> group_lasso <span class="im">import</span> GroupLasso</span>
@@ -1101,7 +1101,7 @@ Y dimensions: (200,)</code></pre>
 </details>
 </div>
 <p>Tuning followed the same approach as the ordinary lasso, 10-fold cross-validation was used to select <span class="math inline">\lambda</span>, and both <span class="math inline">\lambda_{min}</span> and <span class="math inline">\lambda_{1se}</span> were calculated. The same lambda grid used for the ordinary lasso was also used for the group lasso.</p>
-<div id="c9656de8" class="cell" data-execution_count="14">
+<div id="9d7b0194" class="cell" data-execution_count="14">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>lambdas_g <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">30</span>)</span>
@@ -1135,7 +1135,7 @@ Y dimensions: (200,)</code></pre>
 </details>
 </div>
 <p>A summary table was constructed for the group lasso model fit using <span class="math inline">\lambda_{1se}</span>. The table included the selected <span class="math inline">\lambda</span>, the CV-MSE, and the number of non-zero coefficients for the <span class="math inline">X_1</span>, <span class="math inline">X_2</span>, and <span class="math inline">X_3</span> categories. Coefficients with an absolute value less than <span class="math inline">10^{-6}</span> were treated as zero to account for the tolerance of the iterative solver.</p>
-<div id="818f4f7d" class="cell" data-execution_count="15">
+<div id="fc328ae3" class="cell" data-execution_count="15">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit group lasso at lambda_1se</span></span>
@@ -1191,7 +1191,7 @@ Y dimensions: (200,)</code></pre>
 </div>
 <p>Based on the results of the table, the group lasso model using <span class="math inline">\lambda_{1se}</span> kept all 9 non-reference coefficients for the <span class="math inline">X_2</span> category and set all 19 coefficients for the <span class="math inline">X_3</span> category to zero. Both of these results were as expected. However, the model kept the 2 coefficients for the <span class="math inline">X_1</span> category (they were nonzero), so <span class="math inline">X_1</span> was incorrectly selected. This result reflects the nature of the group lasso penalty: the coefficients within a category were either all set to zero together (<span class="math inline">X_3</span>) or retained together (<span class="math inline">X_1</span> and <span class="math inline">X_2</span>).</p>
 <p>Next, plots were developed for the group lasso cross-validation MSE curve and the coefficient paths across the <span class="math inline">\lambda</span> grid. This was used to visualize the the number of nonzero <span class="math inline">\beta</span> coefficients and to see how the coefficients within each predictor category went to zero together or stayed nonzero.</p>
-<div id="e66d4270" class="cell" data-execution_count="16">
+<div id="be69ada6" class="cell" data-execution_count="16">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.lines <span class="im">import</span> Line2D</span>
@@ -1260,7 +1260,7 @@ Y dimensions: (200,)</code></pre>
 </div>
 <p>The coefficient paths plot shows the benefit of using <span class="math inline">\lambda_{1se}</span> over <span class="math inline">\lambda_{min}</span> in the model. The slightly larger <span class="math inline">\lambda_{1se}</span> value shrinks the coefficients for the <span class="math inline">X_3</span> category (green) to zero, while the <span class="math inline">\lambda_{min}</span> value retains some nonzero coefficients. The plot also shows that the coefficients from the <span class="math inline">X_1</span> category (blue)reach zero at a <span class="math inline">\lambda</span> value slightly greater than <span class="math inline">\lambda_{1se}</span>.</p>
 <p>A simulation study was then performed using <span class="math inline">\lambda_{1se}</span> on 500 simulated datasets to evaluate the performance of group lasso regularization.</p>
-<div id="1d054c6f" class="cell" data-execution_count="17">
+<div id="0be18d95" class="cell" data-execution_count="17">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># COMMENTED OUT AFTER RUNNING</span></span>
@@ -1324,7 +1324,7 @@ Y dimensions: (200,)</code></pre>
 </details>
 </div>
 <p>The results of the 500 simulations were saved to a csv file, and the first 10 rows of the results are shown below. The simulation results will be analyzed together with the results of the lasso and fusion simulations in a future section.</p>
-<div id="1a9b6d86" class="cell" data-execution_count="18">
+<div id="85663055" class="cell" data-execution_count="18">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>sim500_group_df <span class="op">=</span> pd.read_csv(<span class="st">'sim500_group_lasso.csv'</span>)</span>
@@ -1509,7 +1509,7 @@ w_{kl}^{(f)}|\alpha_{fk}-\alpha_{fl}|
 - <span class="math inline">X</span> = design matrix<br>
 - <span class="math inline">F</span> = number of categories (<span class="math inline">F=3</span> for this simulation)<br>
 - <span class="math inline">\alpha_{fk}</span> = estimated effect of category <span class="math inline">f</span>, level <span class="math inline">k</span><br>
-- <span class="math inline">\alpha_{fk}</span> = estimated effect of category <span class="math inline">f</span>, level <span class="math inline">l</span> (every pairwise combination within the category)<br>
+- <span class="math inline">\alpha_{fl}</span> = estimated effect of category <span class="math inline">f</span>, level <span class="math inline">l</span> (every pairwise combination within the category)<br>
 - <span class="math inline">w_{kl}^{(f)}</span> = weight for the pair of categories <span class="math inline">k</span> and <span class="math inline">l</span> of category <span class="math inline">f</span><br>
 - <span class="math inline">\lambda</span> = regularization parameter</p>
 <p>The second term in the objective function is the pairwise fusion penalty. It is an (<span class="math inline">L_1</span>) penalty applied to differences between category effects. During fusion regularization, the penalty compares the differences in level effects, instead of the <span class="math inline">\beta</span> coefficients themselves. The differences in level effects are compared for all possible level pairs within a category. The fusion penalty encourages the differences in these level effects to shrink toward zero, resulting in some levels being fused together.</p>
@@ -1519,7 +1519,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 <p>Pairwise fusion was implemented using the cvxpy library. The same reference cell design matrix was used as for the other methods, using the last level of each predictor as the reference.</p>
 <p>The pairwise fusion penalty was implemented using a weighted difference matrix, <span class="math inline">D</span>. The matrix <span class="math inline">D</span> was constructed to represent pairwise differences between all possible pairs of levels from each category. Each row of <span class="math inline">D</span> represents one pairwise difference, and the columns correspond to the coefficients of the design matrix. The weights for each pairwise difference were calculated based on the formula above.</p>
 <p>Within the <span class="math inline">X_1</span> category, there are 3 levels, resulting in 3 pairwise differences. Within the <span class="math inline">X_2</span> category, there are 10 levels, resulting in <span class="math inline">\binom{10}{2} = \frac{10(10-1)}{2} = 45</span> pairwise differences. Within the <span class="math inline">X_3</span> category, there are 20 levels, resulting in <span class="math inline">\binom{20}{2} = \frac{20(20-1)}{2} = 190</span> pairwise differences. Therefore, the total number of rows in the <span class="math inline">D</span> matrix is <span class="math inline">3 + 45 + 190 = 238</span>. The number of columns in the <span class="math inline">D</span> matrix corresponds to the number of coefficients in the design matrix, which is 30 (the sum of the non-reference levels across all categories).</p>
-<div id="4331b9be" class="cell" data-execution_count="19">
+<div id="e564e87c" class="cell" data-execution_count="19">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> cvxpy <span class="im">as</span> cp</span>
@@ -1561,7 +1561,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </div>
 <p>Since a convenient python library for pairwise fusion was not identified, a custom function was written to fit the model using the cvxpy library. CVXPY is a python library for convex optimization problems.</p>
 <p>A function was written to estimate the regression coefficients and intecept by minimizing the objective function as defined above. First, the weighted pairwise different matrix <span class="math inline">D</span> is constructed. The regression coefficients and intercept are then defined as optimization variables, and cvxpy solves the objective function using the CLARABEL solver. The function returns the estimated regression coefficients and intercept.</p>
-<div id="ffd6f5f8" class="cell" data-execution_count="20">
+<div id="d13b6a65" class="cell" data-execution_count="20">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_pairwise_fusion(X, y, lam, group_ids):</span>
@@ -1590,7 +1590,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </details>
 </div>
 <p>Unlike the libraries used for lasso and group lasso, the solver used by cvxpy does not return exact zeros. Therefore, coefficients and differences between coefficients were treated as equal to zero when their absolute value was less than <span class="math inline">10^{-4}</span>. The number of groups for a category was determined by counting the number of distinct effects among its levels, including the reference level with an effect of zero. A category with only one group has had all levels fused together.</p>
-<div id="dc6f429d" class="cell" data-execution_count="21">
+<div id="c0555bf4" class="cell" data-execution_count="21">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> count_groups(effects, tol<span class="op">=</span><span class="fl">1e-4</span>):</span>
@@ -1606,7 +1606,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </details>
 </div>
 <p>Tuning followed the same approach as the ordinary lasso and group lasso: 10-fold cross-validation was used to calculate the CV-MSE across a <span class="math inline">\lambda</span> grid. However, because the pairwise fusion model was implemented using standalone functions rather than through a sklearn library, the cross_val_score() function could not be used directly. Instead, the K-fold cross-validation procedure was implemented manually. For each value of <span class="math inline">\lambda</span>, the data were divided into training and validation folds. The model was fit using the training observations, and predictions were generated for the validation observations. The validation MSE was calculated for each fold, and the average CV-MSE was used to evaluate each value of <span class="math inline">\lambda</span>. <span class="math inline">\lambda_{min}</span> was defined as the <span class="math inline">\lambda</span> with the minimum CV-MSE, and <span class="math inline">\lambda_{1se}</span> was defined as the largest <span class="math inline">\lambda</span> whose CV-MSE was within one standard error of the minimum.</p>
-<div id="d0619915" class="cell" data-execution_count="22">
+<div id="bac69eaf" class="cell" data-execution_count="22">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>lambdas_f <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">30</span>)</span>
@@ -1655,7 +1655,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </details>
 </div>
 <p>Next, the functions written for fitting pairwise fusion, calculating the number of groups, and running the cross-validation to select <span class="math inline">\lambda</span> were used to fit the model for a single dataset. The <span class="math inline">\lambda_{min}</span> and <span class="math inline">\lambda_{1se}</span> values were calculated, and the model was fit at <span class="math inline">\lambda_{1se}</span>. The number of nonzero coefficients and the estimated number of groups for each category were calculated. A summary table was constructed to show the results.</p>
-<div id="515f6acc" class="cell" data-execution_count="23">
+<div id="fbb5b82d" class="cell" data-execution_count="23">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>idx_min, idx_1se, mse_values_f <span class="op">=</span> run_fusion_cv(X, Y, lambdas_f, cv)</span>
@@ -1716,7 +1716,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </div>
 </div>
 <p>The cross-validation MSE results were plotted against the <span class="math inline">\lambda</span> values to visualize the MSE at <span class="math inline">\lambda_{min}</span> and <span class="math inline">\lambda_{1se}</span>.</p>
-<div id="df551dff" class="cell" data-execution_count="24">
+<div id="860ec83c" class="cell" data-execution_count="24">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.lines <span class="im">import</span> Line2D</span>
@@ -1746,7 +1746,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </div>
 </div>
 <p>Next, the coefficient paths across the <span class="math inline">\lambda</span> grid were plotted for the non-reference levels of each predictor. Levels that are fused have paths that merge, and levels fused with the reference level merge with zero.</p>
-<div id="66503766" class="cell" data-execution_count="25">
+<div id="5448907c" class="cell" data-execution_count="25">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit pairwise fusion across the lambda grid. 0 for coefficient. </span></span>
@@ -1790,7 +1790,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </div>
 <p>The coefficient paths show the expected fusing of levels within a category. Some of the <span class="math inline">X_2</span> coefficients (red) fuse together near <span class="math inline">\lambda_{min}</span> or <span class="math inline">\lambda_{1se}</span>. The <span class="math inline">X_3</span> coefficients (green) fused around <span class="math inline">\lambda_{min}</span>. The behavior of the <span class="math inline">X_2</span> coefficients is consistent with the data generation model, where <span class="math inline">X_2</span> is the only category to have an effect on the response.</p>
 <p>A simulation study was then performed using <span class="math inline">\lambda_{1se}</span> on 500 simulated datasets to evaluate the performance of pairwise fusion regularization.</p>
-<div id="f80f25ba" class="cell" data-execution_count="26">
+<div id="e1aa2285" class="cell" data-execution_count="26">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># COMMENTED OUT AFTER RUNNING</span></span>
@@ -1855,7 +1855,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </details>
 </div>
 <p>The results of the 500 simulations were saved to a csv file, and the first 10 rows of the results are shown below. The simulation results will be analyzed together with the results of the lasso and group lasso simulations in the following section.</p>
-<div id="b25dd374" class="cell" data-execution_count="27">
+<div id="59bb23e9" class="cell" data-execution_count="27">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>sim500_fusion_df <span class="op">=</span> pd.read_csv(<span class="st">'sim500_fusion.csv'</span>)</span>
@@ -2081,7 +2081,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </tbody>
 </table>
 <p>The variable selection comparison was done by calculating the proportion of simulations in which each <span class="math inline">X_1</span>, <span class="math inline">X_2</span>, and <span class="math inline">X_3</span> category was selected, having at least one nonzero coefficient. The results were first summarized in a table, and were then plotted in a grouped bar chart.</p>
-<div id="7e45f94d" class="cell" data-execution_count="28">
+<div id="0f533957" class="cell" data-execution_count="28">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># organize simulation results by regularization method</span></span>
@@ -2187,7 +2187,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </div>
 </div>
 </div>
-<div id="82e636fe" class="cell" data-execution_count="29">
+<div id="3e48d704" class="cell" data-execution_count="29">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reshape results for plotting</span></span>
@@ -2233,7 +2233,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </div>
 </div>
 <p>As shown in the plot, all three regularization methods correctly selected the <span class="math inline">X_2</span> category in all of the simulations, demonstrating excellent performance in variable selection. For the <span class="math inline">X_1</span> category, the ordinary lasso and group lasso incorrectly selected it in about 15% of the simulations, while the pairwise fusion method incorrectly selected it in about about 8% of the simulations. In general, all three methods performed well for the <span class="math inline">X_1</span> category, with pairwise fusion performing the best. For the <span class="math inline">X_3</span> category, the ordinary lasso incorrectly selected it in approximately 64% of the simulations, while the group lasso and pairwise fusion methods performed much better, with incorrect selection in about 8% and 21%, respectively.</p>
-<p>When comparing regularization methods across variable selection for all three <span class="math inline">X_1</span>, <span class="math inline">X_2</span>, and <span class="math inline">X_3</span> categories, the groupwise lasso performed the best, followed by pairwise fusion. Ordinary lasso method demonstrated good performance with properly selecting <span class="math inline">X_2</span> and not selecting <span class="math inline">X_3</span>, but displayed poor performance in selecting <span class="math inline">X_3</span>. These results suggest that group lasso provided the most consistent variable selection performance across the three categories, while pairwise fusion also performed well and was particularly effective at avoiding false selection of (<span class="math inline">X_1</span>).</p>
+<p>When comparing regularization methods across variable selection for all three <span class="math inline">X_1</span>, <span class="math inline">X_2</span>, and <span class="math inline">X_3</span> categories, group lasso performed the best at excluding <span class="math inline">X_3</span>, while pairwise fusion performed the best at excluding <span class="math inline">X_1</span>. Ordinary lasso method demonstrated good performance with properly selecting <span class="math inline">X_2</span> and excluding <span class="math inline">X_1</span>, but displayed poor performance in selecting <span class="math inline">X_3</span>. These results suggest that group lasso provided the most consistent variable selection performance across the three categories, while pairwise fusion also performed well and was particularly effective at avoiding false selection of (<span class="math inline">X_1</span>).</p>
 </section>
 <section id="category-fusion" class="level4" data-number="9.2.4.2">
 <h4 data-number="9.2.4.2" class="anchored" data-anchor-id="category-fusion"><span class="header-section-number">9.2.4.2</span> Category Fusion</h4>
@@ -2265,7 +2265,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </tbody>
 </table>
 <p>The category fusion evaluation began by loading the <span class="math inline">\beta</span> coefficients from the 500 simulations for each regularization method.</p>
-<div id="09988afa" class="cell" data-execution_count="30">
+<div id="95ca4633" class="cell" data-execution_count="30">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># load coefficient matrices</span></span>
@@ -2282,7 +2282,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </details>
 </div>
 <p>Since reference cell parameterization was used, the coefficient matrices only contained estimates for non-reference levels. Therefore, a function was developed to reconstruct a vector of the effects of each level within a category by assigning an effect of zero to the reference level and retrieving the estimated coefficients for all remaining levels.</p>
-<div id="89c49bbb" class="cell" data-execution_count="31">
+<div id="7da8d4e0" class="cell" data-execution_count="31">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_level_effects(coef_df, simulation, category):</span>
@@ -2301,7 +2301,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </details>
 </div>
 <p>Another function was developed to assign category levels to estimated groups based on the similarity of their effects. Effects were sorted and compared sequentially, with levels assigned to the same group when their difference was within a specified tolerance of <span class="math inline">10^{-4}</span>. This tolerance was the same as used for the pairwise fusion method and accounts for small numerical differences in the coefficient estimates.</p>
-<div id="7b3e7a3f" class="cell" data-execution_count="32">
+<div id="fefcc50c" class="cell" data-execution_count="32">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> assign_groups(effects, tol<span class="op">=</span><span class="fl">1e-4</span>):</span>
@@ -2327,7 +2327,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 </details>
 </div>
 <p>The functions were then tested on the results from one simulation for <span class="math inline">X_2</span>.</p>
-<div id="f2aac35c" class="cell" data-execution_count="33">
+<div id="fa19c02d" class="cell" data-execution_count="33">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># retrieve X2 effects for the first lasso simulation</span></span>
@@ -2342,7 +2342,7 @@ w^{(f)}_{kl}=\frac{1}{K_f}\sqrt{\frac{n^{(f)}_k+n^{(f)}_l}{n}}
 Number of effects: 10</code></pre>
 </div>
 </div>
-<div id="67e87d1e" class="cell" data-execution_count="34">
+<div id="0045a573" class="cell" data-execution_count="34">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>estimated_groups <span class="op">=</span> assign_groups(effects)</span>
@@ -2360,7 +2360,7 @@ Number of groups: 6</code></pre>
 </div>
 <p>These preliminary results confirmed that the functions correctly reconstructed the effects of each level within a category and assigned levels to estimated groups. The functions were then used to evaluate the estimated groups against the ground truth for all 500 simulations.</p>
 <p>First, the ground truth groups were stored in python.</p>
-<div id="5f9005b5" class="cell" data-execution_count="35">
+<div id="0c2690cb" class="cell" data-execution_count="35">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ground truth group assignments</span></span>
@@ -2372,7 +2372,7 @@ Number of groups: 6</code></pre>
 </details>
 </div>
 <p>Adjusted rand index (ARI) was used as a metric to evaluate how well each regularization method assigned category levels to an estimated group compared to the ground truth group. An ARI score of 1.0 indicates perfect agreement between the regularization assigned group and the ground truth group. An ARI score around 0.0 indicates that agreement is not better than random assignment. An ARI below 0.0 indicates less agreement than expected by random chance. The adjusted_rand_score library from sklearn was used for this approach. An ARI value was calculated for each combination of regularization method, simulation, and predictor. This resulted in 4,500 ARI values (3 methods × 500 simulations × 3 predictors). The results were summarized by calculating the mean, standard deviation, and median ARI for each method and predictor. A summary table shows the results.</p>
-<div id="32c7f41b" class="cell" data-execution_count="36">
+<div id="68d8f570" class="cell" data-execution_count="36">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> adjusted_rand_score</span>
@@ -2510,7 +2510,7 @@ Number of groups: 6</code></pre>
 </div>
 </div>
 <p>The results were plotted in a grouped boxplot for visualization.</p>
-<div id="b82d186c" class="cell" data-execution_count="37">
+<div id="d2b54177" class="cell" data-execution_count="37">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
@@ -2553,7 +2553,7 @@ Number of groups: 6</code></pre>
 <h4 data-number="9.2.4.3" class="anchored" data-anchor-id="predictive-performance"><span class="header-section-number">9.2.4.3</span> Predictive Performance</h4>
 <p>To compare the predictive performance of the three regularization methods, independent test datasets were generated using the same data generating process used to fit the models. Each test dataset consisted of N=100000 observations, with 500 independent test simulations. A larger number of observations was used in this evaluation to develop more stable error estimates. Predictions were obtained using the previously fitted models and their corresponding estimated coefficients and intercepts. The MSE was calculated for each model across the 500 simulations, and the results were compared.</p>
 <p>First, the 500 independent test datasets were developed.</p>
-<div id="93293ec1" class="cell" data-execution_count="38">
+<div id="cf90f936" class="cell" data-execution_count="38">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate 500 independent test datasets</span></span>
@@ -2565,7 +2565,7 @@ Number of groups: 6</code></pre>
 </details>
 </div>
 <p>Then the MSE results for each model were calculated across the 500 simulations. This consisted of the following process for each simulation: creating a test data design matrix, calculating predictions for each regularization model, calculating MSE, and storing the results.</p>
-<div id="32bf6a01" class="cell" data-execution_count="39">
+<div id="fa27aa71" class="cell" data-execution_count="39">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> mean_squared_error</span>
@@ -2670,7 +2670,7 @@ Number of groups: 6</code></pre>
 </div>
 </div>
 <p>The MSE results were then synthesized in a summary table and a boxplot was developed to display the results. The box plot includes a dashed line at MSE = 1. This represents the variance of the error term in the data generation model (<span class="math inline">\epsilon \sim N(0,1)</span>). This is the irreducible error in the dataset, and represents the theoretical minimum expected MSE across the three models.</p>
-<div id="12d670d3" class="cell" data-execution_count="40">
+<div id="d3bb7d4b" class="cell" data-execution_count="40">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>mse_summary <span class="op">=</span> mse_df[</span>
@@ -2725,7 +2725,7 @@ Number of groups: 6</code></pre>
 </div>
 </div>
 </div>
-<div id="e53f6058" class="cell" data-execution_count="41">
+<div id="5d5f1e13" class="cell" data-execution_count="41">
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reshape data for plotting</span></span>
@@ -2760,14 +2760,14 @@ Number of groups: 6</code></pre>
 </div>
 </div>
 </div>
-<p>The boxplot shows that pairwise fusion model achieved the lowest median test MSE, followed by group lasso and ordinary lasso. These values are all close to an MSE value of 1.2. Pairwise fusion and group lasso exhbited somewhat less variability in predictive performance than ordinary lasso. However, the distributions overlap considerably, suggesting that the predictive performance across the three models was similar. All three models produced some MSE values below the theoretical minimum (MSE = 1.0) due to random sampling variation and model estimation error.</p>
+<p>The boxplot shows that pairwise fusion model achieved the lowest median test MSE, followed by group lasso and ordinary lasso. These values are all close to an MSE value of 1.2. Pairwise fusion and group lasso exhbited somewhat less variability in predictive performance than ordinary lasso. However, the distributions overlap considerably, suggesting that the predictive performance across the three models was similar.</p>
 </section>
 </section>
 <section id="conclusions" class="level3" data-number="9.2.5">
 <h3 data-number="9.2.5" class="anchored" data-anchor-id="conclusions"><span class="header-section-number">9.2.5</span> Conclusions</h3>
 <p>The ordinary lasso, group lasso, and pairwise fusion regularization methods were evaluated on a dataset with three categorical predictors, only one of which had an effect on the response. Performance of the three regularization methods was evaluated on 500 simulated datasets in terms of variable selection, category fusion, and predictive performance.</p>
-<p>Group lasso and pairwise fusion had similar performance in terms of variable selection. Ordinary lasso incorrectly selected <span class="math inline">X_3</span> more often than the other two methods. In terms of category fusion, group lasso and pairwise fusion performed similarly in properly fusing the <span class="math inline">X_1</span> and <span class="math inline">X_2</span> categories. Lasso had similar good performance for <span class="math inline">X_1</span>, but had a wider range of outcomes for <span class="math inline">X_3</span>. None of the three methods exhibited good performance for category fusion of <span class="math inline">X_2</span>, though pairwise fusion performed better than lasso and group lasso. In terms of predictive performance, pairwise fusion showed slightly better results than group lasso and lasso. However, the range of outcomes for for all three methods generally overlapped, suggesting similar performance of the three methods.</p>
-<p>It was interesting that although the three models had different performance in terms of variable selection and category fusion, all three had similar predictive performance. This suggests that</p>
+<p>Group lasso and pairwise fusion had similar overall performance in terms of variable selection. All three methods correctly selected <span class="math inline">X_2</span> in every simulation; however, ordinary lasso incorrectly selected <span class="math inline">X_3</span> more often than the other two methods. In terms of category fusion, group lasso performed best for <span class="math inline">X_3</span>, while pairwise fusion performed best for <span class="math inline">X_1</span>. Ordinary lasso also had good performance for <span class="math inline">X_1</span>, but had more variability in recovering the category structure of <span class="math inline">X_3</span>. None of the three methods exhibited good performance for category fusion of <span class="math inline">X_2</span>, though pairwise fusion performed better than lasso and group lasso. In terms of predictive performance, pairwise fusion showed slightly better results than group lasso, followed by ordinary lasso. However, the range of outcomes for for all three methods generally overlapped, suggesting similar performance of the three methods.</p>
+<p>Overall, the results demonstrate trade-offs among variable selection, category fusion, and predictive performance, with no regularization method consistently outperforming the others. Pairwise fusion narrowly had the best predictive performance, while also having slightly better performance in category fusion and similar variable selection performance to group lasso. Group lasso had the next best predictive performance, while demonstrating better variable selection and category fusion performance compared to lasso. Although more effective variable selection and category fusion may improve model interpretability and potentially contribute to predictive accuracy, the relatively similar predictive performance observed across the three methods suggests that the choice of regularization method should also account for model complexity and the primary objectives of the analysis.</p>
 
 
 </section>
