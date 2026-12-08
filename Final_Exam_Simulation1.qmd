@@ -980,9 +980,15 @@ sim500_fusion_df.head(10)
 
 #### Variable Selection
 
-ADD TEXT FOR GROUND TRUTH
+The results from the 500 simulations for the ordinary lasso, group lasso, and pairwise fusion regularization were first evaluated for variable selection. The ground truth for variable selection comparison was based on the data generation model, which showed that only $X_2$ has an effect on the response. $X_1$ and $X_3$ have no effect on the response. Therefore, the ground truth for variable section is as follows:
 
-The results from the 500 simulations for the ordinary lasso, group lasso, and pairwise fusion regularization were first evaluated for variable selection. This was done by calculating the proportion of simulations in which each $X_1$, $X_2$, and $X_3$ category was selected, having at least one nonzero coefficient. The results were first summarized in a table, and were then plotted in a grouped bar chart.
+| Category | Ideal selection frequency |
+|:---------|--------------------------:|
+| $X_1$    | 0%                        |
+| $X_2$    | 100%                      |
+| $X_3$    | 0%                        |
+
+The variable selection comparison was done by calculating the proportion of simulations in which each $X_1$, $X_2$, and $X_3$ category was selected, having at least one nonzero coefficient. The results were first summarized in a table, and were then plotted in a grouped bar chart.
 ```{python}
 # organize simulation results by regularization method
 simulation_dfs = {
@@ -1056,15 +1062,279 @@ When comparing regularization methods across variable selection for all three $X
 
 #### Category Fusion
 
-NEED TEXT
+The three regularization methods were then evaluated for category fusion. Similar to the variable selection evaluation, the ground truth for category fusion was based on the data generation model. $X_2$ had four different groups, as indicated in the table below. Since $X_1$ and $X_3$ had no effect on the response, all levels in those two categories belonged to a single group. The table below summarizes the ground truth used to evaluate category fusion.
 
+| Category | Ideal number of groups | Levels in each group       |
+|:---------|------------------------|---------------------------:|
+| $X_1$    | 1                      | All (1-3)                  |
+| $X_2$    | 4                      | (1); (2, 3); (4-6); (7-10) |
+| $X_3$    | 1                      | All (1-20)                 |
+
+The category fusion evaluation began by loading the $\beta$ coefficients from the 500 simulations for each regularization method. 
+```{python}
+# load coefficient matrices
+lasso_coefs = pd.read_csv("sim500_lasso_coefs.csv")
+group_coefs = pd.read_csv("sim500_group_lasso_coefs.csv")
+fusion_coefs = pd.read_csv("sim500_fusion_coefs.csv")
+
+# organize coefficient matrices by method
+coefficient_dfs = {
+    'Lasso': lasso_coefs,
+    'Group Lasso': group_coefs,
+    'Pairwise Fusion': fusion_coefs
+}
+```
+
+Since reference cell parameterization was used, the coefficient matrices only contained estimates for non-reference levels. Therefore, a function was developed to reconstruct a vector of the effects of each level within a category by assigning an effect of zero to the reference level and retrieving the estimated coefficients for all remaining levels.
+```{python}
+def get_level_effects(coef_df, simulation, category):
+
+    # number of levels for each category
+    n_levels = {'X1': 3, 'X2': 10, 'X3': 20}
+
+    # reference level has an effect of zero
+    effects = [0.0]
+
+    # retrieve coefficients for non-reference levels
+    for level in range(1, n_levels[category]):
+        effects.append(coef_df.loc[simulation, f'{category}_{level}'])
+
+    return np.array(effects)
+```
+
+Another function was developed to assign category levels to estimated groups based on the similarity of their effects. Effects were sorted and compared sequentially, with levels assigned to the same group when their difference was within a specified tolerance of $10^{-4}$. This tolerance was the same as used for the pairwise fusion method and accounts for small numerical differences in the coefficient estimates.
+```{python}
+def assign_groups(effects, tol=1e-4):
+
+    # sort effects while retaining their original positions
+    order = np.argsort(effects)
+
+    # initialize group labels
+    labels = np.zeros(len(effects), dtype=int)
+
+    group = 0
+    labels[order[0]] = group
+
+    # identify distinct groups
+    for prev, curr in zip(order[:-1], order[1:]):
+
+        if abs(effects[curr] - effects[prev]) > tol:
+            group += 1
+
+        labels[curr] = group
+
+    return labels
+```
+
+The functions were then tested on the results from one simulation for $X_2$.
+```{python}
+# retrieve X2 effects for the first lasso simulation
+effects = get_level_effects(lasso_coefs, 0, 'X2')
+
+print(effects)
+print("Number of effects:", len(effects))
+```
+
+```{python}
+estimated_groups = assign_groups(effects)
+
+print("Estimated effects:", np.round(effects, 4))
+print("Estimated groups:", estimated_groups)
+print("Number of groups:", len(np.unique(estimated_groups)))
+```
+
+These preliminary results confirmed that the functions correctly reconstructed the effects of each level within a category and assigned levels to estimated groups. The functions were then used to evaluate the estimated groups against the ground truth for all 500 simulations.
+
+First, the ground truth groups were stored in python. 
+```{python}
+# ground truth group assignments
+true_groups = {
+    'X1': np.array([0, 0, 0]),
+    'X2': np.array([0, 1, 1, 2, 2, 2, 3, 3, 3, 3]),
+    'X3': np.array([0] * 20)
+}
+```
+
+Adjusted rand index (ARI) was used as a metric to evaluate how well each regularization method assigned category levels to an estimated group compared to the ground truth group. An ARI score of 1.0 indicates perfect agreement between the regularization assigned group and the ground truth group. An ARI score around 0.0 indicates that agreement is not better than random assignment. An ARI below 0.0 indicates less agreement than expected by random chance. The adjusted_rand_score library from sklearn was used for this approach. An ARI value was calculated for each combination of regularization method, simulation, and predictor. This resulted in 4,500 ARI values (3 methods × 500 simulations × 3 predictors). The results were summarized by calculating the mean, standard deviation, and median ARI for each method and predictor. A summary table shows the results.
+```{python}
+from sklearn.metrics import adjusted_rand_score
+
+ari_results = []
+
+for method, coef_df in coefficient_dfs.items():
+
+    for simulation in range(500):
+
+        for category in ['X1', 'X2', 'X3']:
+
+            # reconstruct category level effects for current method, simulation, and predictor
+            effects = get_level_effects(coef_df, simulation, category)
+
+            # assign estimated groups
+            estimated_groups = assign_groups(effects)
+
+            # calculate ARI
+            ari = adjusted_rand_score(true_groups[category], estimated_groups)
+
+            # save results
+            ari_results.append({
+                'Method': method,
+                'Simulation': simulation,
+                'Category': category,
+                'ARI': ari
+            })
+
+# convert to dataframe
+ari_df = pd.DataFrame(ari_results)
+
+# display summary
+ari_summary = (
+    ari_df
+    .groupby(['Method', 'Category'])['ARI']
+    .agg(['mean', 'std', 'median'])
+    .reset_index()
+)
+
+ari_summary
+```
+
+The results were plotted in a grouped boxplot for visualization.
+```{python}
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+plt.figure(figsize=(6, 5))
+
+sns.boxplot(
+    data=ari_df,
+    x='Category',
+    y='ARI',
+    hue='Method',
+    order=['X1', 'X2', 'X3'],
+    hue_order=['Lasso', 'Group Lasso', 'Pairwise Fusion']
+)
+
+plt.xlabel('Category')
+plt.ylabel('Adjusted Rand Index')
+plt.title('Category Fusion Performance Across 500 Simulations')
+
+plt.ylim(-0.25, 1.05)
+plt.legend(title='Regularization Method', bbox_to_anchor=(1.02, 1), loc='upper left')
+
+plt.tight_layout()
+plt.show()
+```
+
+As shown in the boxplot, all three regularization methods had a median ARI score of 1 for $X_1$, indicating that at least half of the simulations resulted in perfect recovery of the true group memberships. However, all three methods had some simulations with ARI scores near zero, indicating results similar to random chance. Results were somewhat similar for $X_3$, with group lasso and pairwise fusion having median ARI scores of 1. However, lasso produced a much wider range of ARI scores from 0 to 1, indicating less consistent category fusion performance. 
+
+For $X_2$, results were considerably different. Lasso had a median ARI of less than 0, indicating slightly worse agreement than random chance. Group lasso had an ARI score of 0 across all simulations, indicating the same performance as random chance. Pairwise fusion performed better, having a median ARI of about 0.14. However, its wide range of results indicate inconsistent performance.
+
+When evaluating all three regularization methods for category fusion, pairwise fusion generally performed better than ordinary lasso and group lasso. It produced the highest ARI scores for $X_1$ and $X_3$, though its performance for $X_2$ was still inconsistent. Group lasso also had excellent performance for $X_1$ and $X_3$, but its performance for $X_2$ was no better than random chance. Overall, none of the three regularization methods demonstrated superb performance for $X_2$.
 
 #### Predictive Performance
 
-NEED TEXT
+To compare the predictive performance of the three regularization methods, independent test datasets were generated using the same data generating process used to fit the models. Each test dataset consisted of N=100000 observations, with 500 independent test simulations. A larger number of observations was used in this evaluation to develop more stable error estimates. Predictions were obtained using the previously fitted models and their corresponding estimated coefficients and intercepts. The MSE was calculated for each model across the 500 simulations, and the results were compared.
 
+First, the 500 independent test datasets were developed.
+```{python}
+# Generate 500 independent test datasets
+test_datasets = []
+
+for i in range(n_sims):
+    test_df = generate_data_sim1(n=100000)
+    test_datasets.append(test_df)
+```
+
+Then the MSE results for each model were calculated across the 500 simulations. This consisted of the following process for each simulation: creating a test data design matrix, calculating predictions for each regularization model, calculating MSE, and storing the results.
+```{python}
+from sklearn.metrics import mean_squared_error
+
+# initialize matrix for MSE results
+mse_results = []
+
+for i in range(n_sims):
+
+    # 1. Create test design matrix
+    X_test, Y_test = create_design_matrix(test_datasets[i])
+
+    # 2. Lasso predictions and MSE
+    beta_lasso = lasso_coefs.iloc[i].values
+    intercept_lasso = sim500_lasso_df.loc[i, 'Intercept']
+
+    Y_pred_lasso = X_test @ beta_lasso + intercept_lasso
+    mse_lasso = mean_squared_error(Y_test, Y_pred_lasso)
+
+    # 3. Group lasso predictions and MSE
+    beta_group = group_coefs.iloc[i].values
+    intercept_group = sim500_group_df.loc[i, 'Intercept']
+
+    Y_pred_group = X_test @ beta_group + intercept_group
+    mse_group = mean_squared_error(Y_test, Y_pred_group)
+
+    # 4. Pairwise fusion predictions and MSE
+    beta_fusion = fusion_coefs.iloc[i].values
+    intercept_fusion = sim500_fusion_df.loc[i, 'Intercept']
+
+    Y_pred_fusion = X_test @ beta_fusion + intercept_fusion
+    mse_fusion = mean_squared_error(Y_test, Y_pred_fusion)
+
+    # 5. Store results
+    mse_results.append({
+        'Simulation': i + 1,
+        'Lasso_MSE': mse_lasso,
+        'Group_Lasso_MSE': mse_group,
+        'Fusion_MSE': mse_fusion
+    })
+
+# convert results to dataframe
+mse_df = pd.DataFrame(mse_results)
+
+# display head of data
+mse_df.head()
+```
+
+The MSE results were then synthesized in a summary table and a boxplot was developed to display the results. The box plot includes a dashed line at MSE = 1. This represents the variance of the error term in the data generation model ($\epsilon \sim N(0,1)$). This is the irreducible error in the dataset, and represents the theoretical minimum expected MSE across the three models.
+```{python}
+mse_summary = mse_df[
+    ['Lasso_MSE', 'Group_Lasso_MSE', 'Fusion_MSE']
+].agg(['mean', 'std', 'median', 'min', 'max']).T
+
+mse_summary
+```
+
+```{python}
+# reshape data for plotting
+mse_long = mse_df.melt(
+    id_vars='Simulation',
+    value_vars=['Lasso_MSE', 'Group_Lasso_MSE', 'Fusion_MSE'],
+    var_name='Method',
+    value_name='MSE'
+)
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(6, 5))
+
+sns.boxplot(data=mse_long, x='Method', y='MSE')
+
+plt.axhline(1, linestyle='--', color='gray', label='Noise variance = 1')
+
+plt.xlabel('Regularization Method')
+plt.ylabel('Test MSE')
+plt.title('Predictive Performance Across 500 Simulations')
+plt.legend()
+plt.tight_layout()
+plt.show()
+```
+
+The boxplot shows that pairwise fusion model achieved the lowest median test MSE, followed by group lasso and ordinary lasso. These values are all close to an MSE value of 1.2. Pairwise fusion and group lasso exhbited somewhat less variability in predictive performance than ordinary lasso. However, the distributions overlap considerably, suggesting that the predictive performance across the three models was similar. 
 
 ### Conclusions
 
-NEED TEXT
+The ordinary lasso, group lasso, and pairwise fusion regularization methods were evaluated on a dataset with three categorical predictors, only one of which had an effect on the response. Performance of the three regularization methods was evaluated on 500 simulated datasets in terms of variable selection, category fusion, and predictive performance.
+
+Group lasso and pairwise fusion had similar performance in terms of variable selection. Ordinary lasso incorrectly selected $X_3$ more often than the other two methods. In terms of category fusion, group lasso and pairwise fusion performed similarly in properly fusing the $X_1$ and $X_2$ categories. Lasso had similar good performance for $X_1$, but had a wider range of outcomes for $X_3$. None of the three methods exhibited good performance for category fusion of $X_2$, though pairwise fusion performed better than lasso and group lasso. In terms of predictive performance, pairwise fusion showed slightly better results than group lasso, followed by ordinary lasso. However, the range of outcomes for for all three methods generally overlapped, suggesting similar performance of the three methods.
+
+Overall, the results of the variable selection, category fusion, and predictive performance appear reasonable. Pairwise fusion narrowly had the best predictive performance, while also having slightly better performance in category fusion and similar variable selection performance to group lasso. Group lasso had the next best predictive performance, while demonstrating better variable selection and category fusion performance compared to lasso. This suggests that models which are able to identify which predictors matter and which predictors can be grouped together can develop more accurate predictions. Alternatively, the predictive performance of the three models was relatively similar, suggesting that the choice of model should account for level of complexity and the problem objectives.
 
