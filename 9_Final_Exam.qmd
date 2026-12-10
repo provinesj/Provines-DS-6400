@@ -370,7 +370,7 @@ comparison
 
 Based on the results of the table, the $\lambda_{min}$ and $\lambda_{1se}$ models performed similarly, with both models having similar CV-MSE and non-zero predictors for the X1 and X2 predictor categories. However, using $\lambda_{1se}$ produced a sparser model with fewer non-zero coefficients in the X3 predictor category. A sparser model was expected with the $\lambda_{1se}$ model since $\lambda_{1se}$ > $\lambda_{min}$.
 
-A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of ordinary lasso regularization. 
+A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of ordinary lasso regularization. The following code was developed to analyze the 500 simulations. Once the code was satisfactory, the outputs were saved to a .csv data file to be used for analysis. Then the code for the 500 simulations was commented out for future faster computation.
 ```{python}
 # COMMENTED OUT AFTER RUNNING
 
@@ -595,7 +595,7 @@ plt.show()
 
 The coefficient paths plot shows the benefit of using $\lambda_{1se}$ over $\lambda_{min}$ in the model. The slightly larger $\lambda_{1se}$ value shrinks the coefficients for the $X_3$ category (green) to zero, while the $\lambda_{min}$ value retains some nonzero coefficients. The plot also shows that the coefficients from the $X_1$ category (blue)reach zero at a $\lambda$ value slightly greater than $\lambda_{1se}$.
 
-A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of group lasso regularization. 
+A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of group lasso regularization. Similar to the ordinary lasso, after the code for the 500 simulation evaluation was compelted, it was commented out for faster future computation.
 ```{python}
 # COMMENTED OUT AFTER RUNNING
 
@@ -907,7 +907,7 @@ plt.show()
 
 The coefficient paths show the expected fusing of levels within a category. Some of the $X_2$ coefficients (red) fuse together near $\lambda_{min}$ or $\lambda_{1se}$. The $X_3$ coefficients (green) fused around $\lambda_{min}$. The behavior of the $X_2$ coefficients is consistent with the data generation model, where $X_2$ is the only category to have an effect on the response. 
 
-A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of pairwise fusion regularization. 
+A simulation study was then performed using $\lambda_{1se}$ on 500 simulated datasets to evaluate the performance of pairwise fusion regularization. Similar to the ordinary lasso and group lasso, after the code for the 500 simulation evaluation was compelted, it was commented out for faster future computation.
 ```{python}
 # COMMENTED OUT AFTER RUNNING
 
@@ -1088,16 +1088,12 @@ coefficient_dfs = {
 Since reference cell parameterization was used, the coefficient matrices only contained estimates for non-reference levels. Therefore, a function was developed to reconstruct a vector of the effects of each level within a category by assigning an effect of zero to the reference level and retrieving the estimated coefficients for all remaining levels.
 ```{python}
 def get_level_effects(coef_df, simulation, category):
-
-    # number of levels for each category
     n_levels = {'X1': 3, 'X2': 10, 'X3': 20}
 
-    # reference level has an effect of zero
-    effects = [0.0]
-
-    # retrieve coefficients for non-reference levels
-    for level in range(1, n_levels[category]):
-        effects.append(coef_df.loc[simulation, f'{category}_{level}'])
+    # non-reference levels 1..K-1, then the reference level (last) at 0
+    effects = [coef_df.loc[simulation, f'{category}_{level}']
+               for level in range(1, n_levels[category])]
+    effects.append(0.0)
 
     return np.array(effects)
 ```
@@ -1225,11 +1221,11 @@ plt.tight_layout()
 plt.show()
 ```
 
-As shown in the boxplot, all three regularization methods had a median ARI score of 1 for $X_1$, indicating that at least half of the simulations resulted in perfect recovery of the true group memberships. However, all three methods had some simulations with ARI scores near zero, indicating results similar to random chance. Results were somewhat similar for $X_3$, with group lasso and pairwise fusion having median ARI scores of 1. However, lasso produced a much wider range of ARI scores from 0 to 1, indicating less consistent category fusion performance. 
+As shown in the boxplot, in general, all three regularization methods correctly fused the levels within the $X_1$ and $X_3$ categories. The only exception was the ordinary lasso for the $X_3$ category. For $X_3$ lasso produced a wide range of ARI scores from 0 to 1, indicating less consistent category fusion performance. 
 
-For $X_2$, results were considerably different. Lasso had a median ARI of less than 0, indicating slightly worse agreement than random chance. Group lasso had an ARI score of 0 across all simulations, indicating the same performance as random chance. Pairwise fusion performed better, having a median ARI of about 0.14. However, its wide range of results indicate inconsistent performance. These results were somewhat surprising since all three methods performed well at correctly selecting $X_2$. This demonstrates the differences between variable selection and category fusion.
+For $X_2$, pairwise fusion performed the best, with a median ARI score of approximately 0.5, and had some simulations correctly fuse the appropriate levels within a category. However, it did have a wide range of outcomes, with a minimum ARI of below zero. Ordinary lasso demonstrated the next best category fusion performance, with a median ARI value of less than 0.2. This seems partially due to chance because lasso can only shrink a level's $\beta$ coefficient to the reference coefficient. Otherwise, it cannot shrink paired coefficients to one another. Group lasso had an ARI score of 0 because it penalizes each level within a category as a whole. It cannot set two levels within a category equal to each other.
 
-When evaluating all three regularization methods for category fusion, pairwise fusion generally performed better than ordinary lasso and group lasso. It produced high ARI scores for $X_1$ and $X_3$, though its performance for $X_2$ was still inconsistent. Group lasso also had excellent performance for $X_1$ and $X_3$, but its performance for $X_2$ was no better than random chance. Overall, none of the three regularization methods demonstrated high ARI scores for $X_2$.
+When evaluating all three regularization methods for category fusion, the pairwise fusion method performed the best. It was the only regularization method used which can recover the underlying data structure. 
 
 #### Predictive Performance
 
@@ -1328,12 +1324,12 @@ plt.tight_layout()
 plt.show()
 ```
 
-The boxplot shows that pairwise fusion model achieved the lowest median test MSE, followed by group lasso and ordinary lasso. These values are all close to an MSE value of 1.2. Pairwise fusion and group lasso exhibited somewhat less variability in predictive performance than ordinary lasso. However, the distributions overlap considerably, suggesting that the predictive performance across the three models was similar. 
+The boxplot shows that pairwise fusion model achieved the lowest median test MSE, followed by group lasso and ordinary lasso. These values are all close to an MSE value of 1.2. Pairwise fusion and group lasso exhibited somewhat less variability in predictive performance than ordinary lasso. Although there was a clear distinction in the order of the regularization method accuracy, the differences between the three were modest.
 
 ### Conclusions
 
 The ordinary lasso, group lasso, and pairwise fusion regularization methods were evaluated on a dataset with three categorical predictors, only one of which had an effect on the response. Performance of the three regularization methods was evaluated on 500 simulated datasets in terms of variable selection, category fusion, and predictive performance.
 
-Group lasso and pairwise fusion had similar overall performance in terms of variable selection. All three methods correctly selected $X_2$ in every simulation; however, ordinary lasso incorrectly selected $X_3$ more often than the other two methods. In terms of category fusion, group lasso performed best for $X_3$, while pairwise fusion performed best for $X_1$. Ordinary lasso also had good performance for $X_1$, but had more variability in recovering the category structure of $X_3$. None of the three methods exhibited good performance for category fusion of $X_2$, though pairwise fusion performed better than lasso and group lasso. In terms of predictive performance, pairwise fusion showed slightly better results than group lasso, followed by ordinary lasso. However, the range of outcomes for all three methods generally overlapped, suggesting similar performance of the three methods.
+Group lasso and pairwise fusion had similar overall performance in terms of variable selection. All three methods correctly selected $X_2$ in every simulation; however, ordinary lasso incorrectly selected $X_3$ more often than the other two methods. In terms of category fusion, pairwise fusion performed the best since it was the only regularization method used which is designed to recover the underlying data structure. The Ordinary and group lasso methods function differently and can either shrink individual coefficients or an entire group of coefficients together, but cannot be used to recover the data structure. In terms of predictive performance, pairwise fusion showed slightly better results than group lasso, followed by ordinary lasso. However, the differences in accuracy between the three were modest.
 
-Overall, the results demonstrate trade-offs among variable selection, category fusion, and predictive performance, with no regularization method consistently outperforming the others. Pairwise fusion narrowly had the best predictive performance, while also having slightly better performance in category fusion and similar variable selection performance to group lasso. Group lasso had the next best predictive performance, while demonstrating better variable selection and category fusion performance compared to lasso. Although more effective variable selection and category fusion may improve model interpretability and potentially contribute to predictive accuracy, the relatively similar predictive performance observed across the three methods suggests that the choice of regularization method should also account for model complexity and the primary objectives of the analysis.
+Overall, the variable selection, category fusion, and predictive performance results suggest that for the dataset evaluated, a regularization method that achieves higher performance in terms of variable selection and category fusion will produce more accurate predictions. However, this conclusion should be tempered when considering model complexity. Although the pairwise fusion outperformed the ordinary and group lasso methods, it required custom functions and solver, compared to the standard libraries used for lasso and group lasso. Despite this, pairwise fusion only generated modest gains in prediction accuracy. Therefore, the choice of model should account for model complexity and the primary objectives of the analysis.
